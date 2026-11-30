@@ -1,9 +1,8 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { ValidationHistoryService } from '../../core/services/validation-history.service';
-
 import { LocalValidationRecord } from '../../core/models/validation-history.model';
 
 @Component({
@@ -18,26 +17,19 @@ export class Dashboard implements OnInit {
   // SERVICIOS
   // =========================================================
 
-  // Servicio que recupera las validaciones guardadas en IndexedDB.
   private historyService = inject(ValidationHistoryService);
-
-  // Permite actualizar la vista después de recuperar los registros.
   private cdr = inject(ChangeDetectorRef);
 
   // =========================================================
   // DATOS DEL DASHBOARD
   // =========================================================
 
-  // Todas las validaciones almacenadas localmente.
   validations: LocalValidationRecord[] = [];
 
-  // Cantidad de validaciones que se muestran inicialmente.
   visibleValidationsCount = 5;
 
-  // Indica si se están cargando los datos.
   isLoading = false;
 
-  // Mensaje de error para la interfaz.
   errorMessage = '';
 
   // =========================================================
@@ -46,9 +38,6 @@ export class Dashboard implements OnInit {
 
   /**
    * Cantidad total de procesos registrados.
-   *
-   * Incluye todas las validaciones guardadas,
-   * independientemente de su estado.
    */
   get totalProcesses(): number {
     return this.validations.length;
@@ -58,14 +47,13 @@ export class Dashboard implements OnInit {
    * Cantidad de procesos completados correctamente.
    */
   get completedProcesses(): number {
-    return this.validations.filter((validation) => validation.estado === 'COMPLETADO').length;
+    return this.validations.filter(
+      (validation) => validation.estado === 'COMPLETADO',
+    ).length;
   }
 
   /**
    * Cantidad de procesos que requieren revisión.
-   *
-   * Incluye procesos completados con observaciones
-   * y procesos completados parcialmente.
    */
   get processesWithObservations(): number {
     return this.validations.filter(
@@ -80,17 +68,8 @@ export class Dashboard implements OnInit {
   // =========================================================
 
   /**
-   * Devuelve las últimas cinco validaciones.
-   *
-   * Se ordenan utilizando savedAt, que representa
-   * la fecha en que cada registro fue guardado localmente.
-   */
-
-  /**
-   * Devuelve las validaciones que deben mostrarse en el dashboard.
-   *
-   * Se ordenan desde la más reciente hasta la más antigua.
-   * Inicialmente muestra cinco y permite ampliar la cantidad.
+   * Devuelve las validaciones ordenadas desde la más reciente.
+   * Inicialmente muestra cinco registros.
    */
   get recentValidations(): LocalValidationRecord[] {
     return [...this.validations]
@@ -128,14 +107,56 @@ export class Dashboard implements OnInit {
   }
 
   // =========================================================
-  // INICIALIZACIÓN
+  // IDENTIFICACIÓN DE PLANTILLAS
   // =========================================================
 
   /**
-   * Se ejecuta cuando Angular inicializa el dashboard.
+   * Obtiene las plantillas asociadas a una validación.
    *
-   * Recuperamos los datos del historial local.
+   * Considera:
+   * - plantilla: cuando existe una plantilla principal.
+   * - plantillas: cuando el proceso contiene varias.
+   * - archivos[].plantilla: plantilla identificada por archivo.
+   *
+   * Elimina duplicados y devuelve nombres legibles.
    */
+  getTemplateLabel(validation: LocalValidationRecord): string {
+    const templates = new Set<string>();
+
+    if (validation.plantilla?.trim()) {
+      templates.add(validation.plantilla.trim());
+    }
+
+    validation.plantillas?.forEach((template) => {
+      if (template?.trim()) {
+        templates.add(template.trim());
+      }
+    });
+
+    validation.archivos?.forEach((file) => {
+      if (file.plantilla?.trim()) {
+        templates.add(file.plantilla.trim());
+      }
+    });
+
+    if (templates.size === 0) {
+      return 'Plantilla no identificada';
+    }
+
+    return Array.from(templates)
+      .map((template) =>
+        template
+          .replace(/_/g, ' ')
+          .toLowerCase()
+          .replace(/\b\w/g, (letter) => letter.toUpperCase()),
+      )
+      .join(', ');
+  }
+
+  // =========================================================
+  // INICIALIZACIÓN
+  // =========================================================
+
   ngOnInit(): void {
     void this.loadDashboard();
   }
@@ -146,32 +167,48 @@ export class Dashboard implements OnInit {
 
   /**
    * Recupera las validaciones desde IndexedDB.
-   *
-   * No realiza peticiones al backend.
    */
   async loadDashboard(): Promise<void> {
     this.isLoading = true;
-
     this.errorMessage = '';
 
     this.cdr.detectChanges();
 
     try {
-      // Recuperamos los registros almacenados localmente.
       this.validations = await this.historyService.getAll();
 
-      console.log('[DASHBOARD] Validaciones recuperadas:', this.validations.length);
+      console.log(
+        '[DASHBOARD] Validaciones recuperadas:',
+        this.validations.length,
+      );
 
-      console.log('[DASHBOARD] Procesos completados:', this.completedProcesses);
+      console.log(
+        '[DASHBOARD] Procesos completados:',
+        this.completedProcesses,
+      );
 
-      console.log('[DASHBOARD] Procesos con observaciones:', this.processesWithObservations);
+      console.log(
+        '[DASHBOARD] Procesos con observaciones:',
+        this.processesWithObservations,
+      );
+
+      console.log(
+        '[DASHBOARD] Plantillas identificadas:',
+        this.validations.map((validation) => ({
+          id: validation.id,
+          plantilla: this.getTemplateLabel(validation),
+        })),
+      );
     } catch (error) {
-      console.error('[DASHBOARD] Error recuperando las validaciones:', error);
+      console.error(
+        '[DASHBOARD] Error recuperando las validaciones:',
+        error,
+      );
 
-      this.errorMessage = 'No fue posible recuperar la información del panel principal.';
+      this.errorMessage =
+        'No fue posible recuperar la información del panel principal.';
     } finally {
       this.isLoading = false;
-
       this.cdr.detectChanges();
     }
   }

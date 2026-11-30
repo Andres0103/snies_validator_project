@@ -1,5 +1,6 @@
 
 <aside class="sidebar">
+
   <!-- IDENTIDAD DE NEBULA -->
   <div class="sidebar-brand">
     <div class="brand-icon">
@@ -43,63 +44,103 @@
 
       <!-- MÓDULO EXTENSIÓN -->
       <section class="module-group">
-        <div class="module-heading">
+
+        <button
+          type="button"
+          class="module-heading"
+          [class.expanded]="extensionExpanded"
+          [attr.aria-expanded]="extensionExpanded"
+          aria-controls="extension-links"
+          (click)="toggleExtension()"
+        >
           <div class="module-icon module-icon-extension">EX</div>
 
           <span class="module-title">Extensión</span>
-        </div>
 
-        <a
-          class="nav-item module-link"
-          routerLink="/extension/history"
-          routerLinkActive="active"
-          title="Historial de validaciones de Extensión"
-        >
-          <i class="bi bi-clock-history"></i>
-          <span>Historial</span>
-        </a>
+          <i
+            class="bi bi-chevron-down module-chevron"
+            [class.rotated]="extensionExpanded"
+          ></i>
+        </button>
 
-        <a
-          class="nav-item module-link"
-          routerLink="/extension/issues"
-          routerLinkActive="active"
-          title="Consulta de incidencias de Extensión"
-        >
-          <i class="bi bi-exclamation-diamond"></i>
-          <span>Consulta de incidencias</span>
-        </a>
+        @if (extensionExpanded) {
+          <div id="extension-links" class="module-links">
+
+            <a
+              class="nav-item module-link"
+              routerLink="/extension/history"
+              routerLinkActive="active"
+              title="Historial de validaciones de Extensión"
+            >
+              <i class="bi bi-clock-history"></i>
+              <span>Historial</span>
+            </a>
+
+            <a
+              class="nav-item module-link"
+              routerLink="/extension/issues"
+              routerLinkActive="active"
+              title="Consulta de incidencias de Extensión"
+            >
+              <i class="bi bi-exclamation-diamond"></i>
+              <span>Consulta de incidencias</span>
+            </a>
+
+          </div>
+        }
+
       </section>
 
       <!-- MÓDULO POBLACIÓN ESTUDIANTIL -->
       <section class="module-group">
-        <div class="module-heading">
+
+        <button
+          type="button"
+          class="module-heading"
+          [class.expanded]="sniesExpanded"
+          [attr.aria-expanded]="sniesExpanded"
+          aria-controls="snies-links"
+          (click)="toggleSnies()"
+        >
           <div class="module-icon module-icon-snies">SN</div>
 
           <div class="module-heading-info">
             <span class="module-title">Población estudiantil</span>
             <span class="module-subtitle">SNIES</span>
           </div>
-        </div>
 
-        <a
-          class="nav-item module-link"
-          routerLink="/snies/history"
-          routerLinkActive="active"
-          title="Historial de validaciones SNIES"
-        >
-          <i class="bi bi-clock-history"></i>
-          <span>Historial</span>
-        </a>
+          <i
+            class="bi bi-chevron-down module-chevron"
+            [class.rotated]="sniesExpanded"
+          ></i>
+        </button>
 
-        <a
-          class="nav-item module-link"
-          routerLink="/snies/issues"
-          routerLinkActive="active"
-          title="Consulta de incidencias SNIES"
-        >
-          <i class="bi bi-exclamation-diamond"></i>
-          <span>Consulta de incidencias</span>
-        </a>
+        @if (sniesExpanded) {
+          <div id="snies-links" class="module-links">
+
+            <a
+              class="nav-item module-link"
+              routerLink="/snies/history"
+              routerLinkActive="active"
+              title="Historial de validaciones SNIES"
+            >
+              <i class="bi bi-clock-history"></i>
+              <span>Historial</span>
+            </a>
+
+            <a
+              class="nav-item module-link"
+              routerLink="/snies/issues"
+              routerLinkActive="active"
+              title="Consulta de incidencias SNIES"
+            >
+              <i class="bi bi-exclamation-diamond"></i>
+              <span>Consulta de incidencias</span>
+            </a>
+
+          </div>
+        }
+
       </section>
 
     </nav>
@@ -114,4 +155,5 @@
       <span class="footer-subtitle">Plataforma institucional</span>
     </div>
   </div>
+
 </aside>

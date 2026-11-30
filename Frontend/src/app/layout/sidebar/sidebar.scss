@@ -1,4 +1,3 @@
-
 /* =========================================
    CONTENEDOR PRINCIPAL
    ========================================= */
@@ -10,12 +9,7 @@
   height: 100%;
   min-height: 0;
 
-  font-family:
-    Inter,
-    "Segoe UI",
-    Roboto,
-    Arial,
-    sans-serif;
+  font-family: Inter, 'Segoe UI', Roboto, Arial, sans-serif;
 }
 
 .sidebar {
@@ -29,11 +23,7 @@
   padding: 28px 15px 18px;
 
   color: #ffffff;
-  background: linear-gradient(
-    180deg,
-    #105437 0%,
-    #0d4931 100%
-  );
+  background: linear-gradient(180deg, #105437 0%, #0d4931 100%);
 
   overflow-x: hidden;
   overflow-y: auto;
@@ -67,8 +57,7 @@
 
   border-radius: 13px;
 
-  box-shadow:
-    0 3px 10px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
 }
 
 .brand-icon span {
@@ -190,13 +179,13 @@
   color: #ffffff;
 
   background: rgba(255, 255, 255, 0.16);
-  border-color: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.1);
 
   font-weight: 600;
 }
 
 .nav-item.active::before {
-  content: "";
+  content: '';
 
   position: absolute;
   top: 9px;
@@ -234,8 +223,26 @@
   align-items: center;
   gap: 10px;
 
+  width: 100%;
   min-height: 39px;
   padding: 0 6px 7px;
+
+  color: inherit;
+  background: transparent;
+  border: none;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.module-heading:hover .module-title {
+  color: #b8e2c9;
+}
+
+.module-heading:focus-visible {
+  outline: 2px solid #b8e2c9;
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 
 .module-icon {
@@ -287,6 +294,40 @@
   width: calc(100% - 4px);
 }
 
+.module-heading-info {
+  flex: 1;
+}
+
+.module-chevron {
+  margin-left: auto;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 12px;
+  transition: transform 0.2s ease;
+}
+
+.module-chevron.rotated {
+  transform: rotate(180deg);
+}
+
+.module-links {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  animation: module-expand 0.2s ease;
+}
+
+@keyframes module-expand {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* =========================================
    PIE DEL MENÚ
    ========================================= */
@@ -310,8 +351,7 @@
   background: #91d5a9;
   border-radius: 50%;
 
-  box-shadow:
-    0 0 8px rgba(145, 213, 169, 0.35);
+  box-shadow: 0 0 8px rgba(145, 213, 169, 0.35);
 }
 
 .footer-info {
@@ -343,7 +383,7 @@
 }
 
 .sidebar::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.20);
+  background: rgba(255, 255, 255, 0.2);
   border-radius: 5px;
 }
 
@@ -415,7 +455,15 @@
 
   .brand-info,
   .section-title,
-  .module-heading,
+  .module-heading {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .module-heading-info,
+  .module-chevron {
+    display: none;
+  }
   .nav-item span,
   .sidebar-footer {
     display: none;
@@ -471,3 +519,60 @@
   color: #d4e9dc;
   background: rgba(255, 255, 255, 0.14);
 }
+
+
+/* ========================================
+   COMPACTAR ESPACIADO DEL SIDEBAR
+======================================== */
+
+/* Identidad */
+.sidebar-brand {
+  margin-bottom: 20px;
+}
+
+/* Sección principal */
+.sidebar-section {
+  margin-top: 0;
+}
+
+.section-title {
+  margin-bottom: 10px;
+}
+
+/* Navegación */
+.navigation {
+  gap: 5px;
+}
+
+/* Opciones generales */
+.nav-item {
+  min-height: 42px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+/* Grupos de módulos */
+.module-group {
+  margin-top: 8px;
+  padding-top: 10px;
+  padding-bottom: 8px;
+}
+
+/* Encabezados de los módulos */
+.module-heading {
+  min-height: 34px;
+  padding: 0 6px 4px;
+}
+
+/* Opciones desplegadas */
+.module-links {
+  gap: 2px;
+  margin-top: 4px;
+}
+
+.module-link {
+  min-height: 38px;
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+

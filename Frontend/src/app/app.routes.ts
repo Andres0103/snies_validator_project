@@ -35,6 +35,20 @@ export const routes: Routes = [
         }
       },
 
+      // HISTORIAL GENERAL
+      {
+        path: 'history',
+        loadComponent: () =>
+          import('./features/history/history')
+            .then(m => m.History),
+        title: 'Historial general | NEBULA',
+        data: {
+          headerTitle: 'Historial general',
+          headerDescription:
+            'Consulta todos los procesos de validación registrados en el sistema'
+        }
+      },
+
       // EXTENSIÓN - HISTORIAL
       {
         path: 'extension/history',
@@ -95,12 +109,7 @@ export const routes: Routes = [
         }
       },
 
-      // COMPATIBILIDAD CON LAS RUTAS ANTERIORES
-      {
-        path: 'history',
-        redirectTo: 'extension/history',
-        pathMatch: 'full'
-      },
+      // COMPATIBILIDAD CON LA RUTA ANTERIOR DE INCIDENCIAS
       {
         path: 'issues',
         redirectTo: 'extension/issues',
