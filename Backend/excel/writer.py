@@ -469,6 +469,7 @@ def _build_business_validation(
 # APLICACIÓN DE UNA VALIDACIÓN NATIVA
 # ============================================================
 
+
 def _apply_validation(
     worksheet: Any,
     validation: DataValidation,
@@ -477,9 +478,30 @@ def _apply_validation(
     """
     Agrega una validación al worksheet y la aplica al rango.
 
-    Centralizar esta operación evita repetir el mismo código
-    en cada tipo de validación.
+    Evita agregar nuevamente una validación equivalente
+    que ya esté aplicada al mismo rango.
     """
+
+    for existing in worksheet.data_validations.dataValidation:
+
+        same_configuration = (
+            existing.type == validation.type
+            and existing.operator == validation.operator
+            and existing.formula1 == validation.formula1
+            and existing.formula2 == validation.formula2
+            and existing.allow_blank == validation.allow_blank
+            and existing.showErrorMessage == validation.showErrorMessage
+            and existing.errorTitle == validation.errorTitle
+            and existing.error == validation.error
+            and existing.showInputMessage == validation.showInputMessage
+            and existing.promptTitle == validation.promptTitle
+            and existing.prompt == validation.prompt
+        )
+
+        existing_ranges = str(existing.sqref).split()
+
+        if same_configuration and data_range in existing_ranges:
+            return
 
     worksheet.add_data_validation(validation)
     validation.add(data_range)

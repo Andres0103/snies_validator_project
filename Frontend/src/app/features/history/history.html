@@ -115,7 +115,7 @@
 
               <tbody>
                 @for (validation of filteredValidations; track validation.id) {
-                  <tr [class.history-row-selected]="selectedValidation?.id === validation.id">
+                  <tr>
                     <!-- FECHA -->
                     <td>
                       <div class="history-date">
@@ -204,7 +204,6 @@
                         <button
                           type="button"
                           class="btn btn-sm btn-outline-primary"
-                          [class.active]="selectedValidation?.id === validation.id"
                           (click)="viewDetails(validation)"
                           title="Consultar detalle"
                         >

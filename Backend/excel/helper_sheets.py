@@ -3,16 +3,16 @@
 
 Responsabilidades:
 1. Crear o reutilizar la hoja auxiliar.
-2. Limpiar los catÃ¡logos generados anteriormente.
-3. Escribir los cÃ³digos y sus descripciones.
+2. Limpiar los catalogos generados anteriormente.
+3. Escribir los codigos y sus descripciones.
 4. Crear o actualizar los nombres definidos de Excel.
 5. Evitar que se acumulen listas obsoletas entre generaciones.
 
-La hoja auxiliar utiliza dos columnas por catÃ¡logo:
-- Primera columna: cÃ³digo que aparecerÃ¡ en el desplegable.
-- Segunda columna: descripciÃ³n del cÃ³digo.
+La hoja auxiliar utiliza dos columnas por catalogo:
+- Primera columna: codigo que aparecerá en el desplegable.
+- Segunda columna: descripcion del codigo.
 
-Los nombres definidos son administrados por este mÃ³dulo y utilizan
+Los nombres definidos son administrados por este modulo y utilizan
 el prefijo reservado 'Lista_'.
 """
 
@@ -41,15 +41,15 @@ def _safe_defined_name(
     used_names: set[str],
 ) -> str:
     """
-    Genera un nombre vÃ¡lido y Ãºnico para un rango de Excel.
+    Genera un nombre valido y unico para un rango de Excel.
 
     Excel no permite espacios ni caracteres especiales en los
-    nombres definidos. TambiÃ©n debemos evitar nombres duplicados
-    despuÃ©s de normalizar los caracteres.
+    nombres definidos. Tambien debemos evitar nombres duplicados
+    despues de normalizar los caracteres.
 
     Ejemplo:
         CODIGO_SERVICIO -> Lista_CODIGO_SERVICIO
-        AÃ‘O             -> Lista_A_O
+        AÑO             -> Lista_A_O
     """
 
     cleaned = _INVALID_NAME_CHARS.sub(
@@ -92,8 +92,8 @@ def _clear_helper_sheet(helper_ws: Worksheet) -> None:
     """
     Elimina el contenido anterior de la hoja auxiliar.
 
-    Se eliminan filas y columnas para evitar que queden cÃ³digos
-    o descripciones de catÃ¡logos que ya no existen.
+    Se eliminan filas y columnas para evitar que queden codigos
+    o descripciones de catalogos que ya no existen.
     """
 
     if helper_ws.max_row > 0:
@@ -114,7 +114,7 @@ def _clear_helper_sheet(helper_ws: Worksheet) -> None:
 
 def _remove_previous_defined_names(workbook) -> None:
     """
-    Elimina los nombres definidos generados por este mÃ³dulo.
+    Elimina los nombres definidos generados por este modulo.
 
     No elimina nombres definidos ajenos a las listas auxiliares.
     """
@@ -126,7 +126,7 @@ def _remove_previous_defined_names(workbook) -> None:
     ]
 
     # Compatibilidad con nombres generados por versiones
-    # anteriores de este mÃ³dulo.
+    # anteriores de este modulo.
     for name in names_to_remove:
         workbook.defined_names.pop(
             name,
@@ -138,14 +138,14 @@ def _validate_rules(
     rules_with_lists: list[ValidationRule],
 ) -> None:
     """
-    Comprueba que no existan catÃ¡logos diferentes para una
+    Comprueba que no existan catalogos diferentes para una
     misma columna.
 
-    La implementaciÃ³n actual de writer.py identifica las listas
+    La implementacion actual de writer.py identifica las listas
     por nombre de columna. Por tanto, no puede representar dos
-    catÃ¡logos diferentes para columnas con el mismo nombre.
+    catalogos diferentes para columnas con el mismo nombre.
 
-    Esta comprobaciÃ³n evita reutilizar un catÃ¡logo incorrecto.
+    Esta comprobacion evita reutilizar un catalogo incorrecto.
     """
 
     catalogs_by_column: dict[str, list[tuple[str, str]]] = {}
@@ -177,10 +177,10 @@ def _validate_rules(
 
         if existing_catalog != current_catalog:
             raise ValueError(
-                f"La columna '{rule.column_name}' tiene "
-                "catÃ¡logos diferentes. No es posible generar "
-                "un Ãºnico rango definido para esa columna."
-            )
+            f"La columna '{rule.column_name}' tiene "
+            "catálogos diferentes. No es posible generar "
+            "un único rango definido para esa columna."
+        )
 
 
 def build_helper_sheet(
@@ -190,9 +190,9 @@ def build_helper_sheet(
     """
     Construye la hoja auxiliar y los rangos definidos.
 
-    ParÃ¡metros:
+    parametros:
         workbook:
-            Libro Excel que recibirÃ¡ la hoja auxiliar.
+            Libro Excel que recibira la hoja auxiliar.
 
         rules_with_lists:
             Reglas cuyas columnas tienen valores permitidos.
@@ -268,16 +268,16 @@ def build_helper_sheet(
         helper_ws.cell(
             row=1,
             column=next_column,
-            value=f"{rule.column_name} (cÃ³digo)",
+            value=f"{rule.column_name} (código)",
         )
 
         helper_ws.cell(
             row=1,
             column=next_column + 1,
-            value="DescripciÃ³n",
+            value="Descripción",
         )
 
-        # Escribir los valores del catÃ¡logo.
+        # Escribir los valores del catalogo.
         for row_number, value in enumerate(
             rule.allowed_values,
             start=2,
@@ -295,18 +295,18 @@ def build_helper_sheet(
                 value=value.label,
             )
 
-        # Ãšltima fila ocupada por el catÃ¡logo.
+        # ultima fila ocupada por el catalogo.
         last_row = (
             len(rule.allowed_values) + 1
         )
 
-        # Generar un nombre definido vÃ¡lido y Ãºnico.
+        # Generar un nombre definido valido y unico.
         defined_name_str = _safe_defined_name(
             rule.column_name,
             used_names,
         )
 
-        # Construir la referencia absoluta al rango de cÃ³digos.
+        # Construir la referencia absoluta al rango de codigos.
         reference = (
             f"'{HELPER_SHEET_NAME}'!"
             f"${column_letter}$2:"
@@ -329,8 +329,8 @@ def build_helper_sheet(
             rule.column_name
         ] = defined_name_str
 
-        # Cada catÃ¡logo utiliza dos columnas:
-        # una para cÃ³digos y otra para descripciones.
+        # Cada catalogo utiliza dos columnas:
+        # una para codigos y otra para descripciones.
         next_column += 2
 
     # --------------------------------------------------------

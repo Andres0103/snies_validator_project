@@ -3,8 +3,8 @@
 Convierte una ValidationRule y sus reglas de negocio opcionales
 en objetos DataValidation de openpyxl.
 
-Este mÃ³dulo centraliza la construcciÃ³n de las validaciones nativas
-de Excel. NingÃºn otro mÃ³dulo deberÃ­a construir DataValidation
+Este modulo centraliza la construccion de las validaciones nativas
+de Excel. Ningun otro modulo deberia construir DataValidation
 directamente.
 
 Responsabilidades:
@@ -29,7 +29,7 @@ from openpyxl.worksheet.datavalidation import DataValidation
 from rules.general_model import DataType, ValidationRule
 
 
-# Excel admite mensajes de validaciÃ³n de longitud limitada.
+# Excel admite mensajes de validación de longitud limitada.
 MAX_EXCEL_MESSAGE_LEN = 255
 
 
@@ -43,23 +43,23 @@ def _truncate(
 ) -> str:
     """
     Limita la longitud de un mensaje para evitar problemas
-    con los lÃ­mites de Excel.
+    con los limites de Excel.
 
-    Si el mensaje supera el lÃ­mite, se recorta y se agrega
-    un carÃ¡cter de elipsis.
+    Si el mensaje supera el limite, se recorta y se agrega
+    un caracter de elipsis.
     """
 
     if len(text) <= limit:
         return text
 
-    return text[: limit - 1].rstrip() + "â€¦"
+    return text[: limit - 1].rstrip() + "…"
 
 
 def _build_input_message(
     rule: ValidationRule,
 ) -> tuple[str, str]:
     """
-    Construye el tÃ­tulo y el cuerpo del mensaje de ayuda
+    Construye el titulo y el cuerpo del mensaje de ayuda
     que Excel muestra al seleccionar una celda.
 
     Retorna:
@@ -71,11 +71,11 @@ def _build_input_message(
 
     parts: list[str] = []
 
-    # DescripciÃ³n funcional del campo.
+    # Descripcion funcional del campo.
     if rule.description:
         parts.append(rule.description)
 
-    # InformaciÃ³n de obligatoriedad.
+    # Informacion de obligatoriedad.
     if rule.required:
         parts.append("Campo obligatorio.")
 
@@ -86,8 +86,8 @@ def _build_input_message(
         )
 
     # Restricciones de longitud.
-    # La longitud exacta tiene prioridad sobre los lÃ­mites mÃ­nimo
-    # y mÃ¡ximo para evitar mensajes contradictorios.
+    # La longitud exacta tiene prioridad sobre los limites minimos
+    # y maximos para evitar mensajes contradictorios.
     if rule.exact_length is not None:
 
         parts.append(
@@ -99,12 +99,12 @@ def _build_input_message(
 
         if rule.min_length is not None:
             parts.append(
-                f"MÃ­nimo {rule.min_length} caracteres."
+                f"Mínimo {rule.min_length} caracteres."
             )
 
         if rule.max_length is not None:
             parts.append(
-                f"MÃ¡ximo {rule.max_length} caracteres."
+                f"Máximo {rule.max_length} caracteres."
             )
 
     # Formatos de fecha aceptados por la regla.
@@ -113,7 +113,7 @@ def _build_input_message(
             f"Formato de fecha: {' o '.join(rule.date_formats)}."
         )
 
-    # InformaciÃ³n sobre catÃ¡logos o listas de valores permitidos.
+    # Informacion sobre catalogos o listas de valores permitidos.
     if rule.allowed_values:
 
         legend = "; ".join(
@@ -127,13 +127,13 @@ def _build_input_message(
         if len(legend) <= 180:
 
             parts.append(
-                f"Valores vÃ¡lidos: {legend}."
+                f"Valores válidos: {legend}."
             )
 
         else:
 
             parts.append(
-                "Seleccione un cÃ³digo del listado desplegable "
+                "Seleccione un código del listado desplegable "
                 "(ver hoja '_Listas_Auxiliares' para el detalle)."
             )
 
@@ -151,17 +151,17 @@ def build_list_validation(
     defined_name: str,
 ) -> DataValidation:
     """
-    Construye una validaciÃ³n de lista desplegable.
+    Construye una validacion de lista desplegable.
 
     La lista se encuentra en un rango con nombre definido
     previamente en la hoja auxiliar.
 
     Args:
         rule:
-            Regla de validaciÃ³n de la columna.
+            Regla de validacion de la columna.
 
         defined_name:
-            Nombre definido de Excel que referencia el catÃ¡logo.
+            Nombre definido de Excel que referencia el catalogo.
 
     Returns:
         Objeto DataValidation configurado como lista.
@@ -181,7 +181,7 @@ def build_list_validation(
     dv.errorTitle = "Valor no permitido"
 
     dv.error = _truncate(
-        f"'{rule.column_name}' debe ser uno de los cÃ³digos "
+        f"'{rule.column_name}' debe ser uno de los codigos "
         "de la lista desplegable."
     )
 
@@ -204,7 +204,7 @@ def build_type_validation(
     column_letter: str = "A",
 ) -> DataValidation | None:
     """
-    Construye una validaciÃ³n nativa de Excel segÃºn el tipo
+    Construye una validacion nativa de Excel segun el tipo
     de dato y las restricciones de longitud de la regla.
 
     Tipos soportados:
@@ -215,19 +215,19 @@ def build_type_validation(
         - ALPHABETIC
         - TEXT
 
-    Para los tipos numÃ©ricos y fechas se utilizan fÃ³rmulas
+    Para los tipos numericos y fechas se utilizan formulas
     personalizadas que hacen referencia a la fila 2.
 
     Para los tipos textuales se utilizan validaciones
     de longitud de texto.
 
     IMPORTANTE:
-    El rango al que se aplique esta validaciÃ³n debe comenzar
-    en la fila 2, o la referencia de la fÃ³rmula debe ajustarse.
+    El rango al que se aplique esta validacion debe comenzar
+    en la fila 2, o la referencia de la formula debe ajustarse.
 
     Returns:
-        DataValidation si existe una validaciÃ³n aplicable.
-        None si el tipo no necesita una validaciÃ³n nativa.
+        DataValidation si existe una validacion aplicable.
+        None si el tipo no necesita una validacion nativa.
     """
 
     dv: DataValidation | None = None
@@ -275,8 +275,8 @@ def build_type_validation(
 
         row_cell = f"{column_letter}2"
 
-        # Excel representa internamente las fechas como nÃºmeros.
-        # La comprobaciÃ³n completa del formato y de la fecha
+        # Excel representa internamente las fechas como numeros.
+        # La comprobacion completa del formato y de la fecha
         # corresponde al validador post-hoc.
         #
         # No se imponen rangos de fechas arbitrarios.
@@ -304,7 +304,7 @@ def build_type_validation(
                 formula1=str(rule.exact_length),
             )
 
-        # Si existen lÃ­mites mÃ­nimo y mÃ¡ximo,
+        # Si existen limites minimos y maximo,
         # el contenido debe encontrarse entre ambos.
         elif (
             rule.min_length is not None
@@ -318,7 +318,7 @@ def build_type_validation(
                 formula2=str(rule.max_length),
             )
 
-        # Solo existe longitud mÃ¡xima.
+        # Solo existe longitud maxima.
         elif rule.max_length is not None:
 
             dv = DataValidation(
@@ -327,7 +327,7 @@ def build_type_validation(
                 formula1=str(rule.max_length),
             )
 
-        # Solo existe longitud mÃ­nima.
+        # Solo existe longitud minima.
         elif rule.min_length is not None:
 
             dv = DataValidation(
@@ -336,16 +336,16 @@ def build_type_validation(
                 formula1=str(rule.min_length),
             )
 
-    # Si no se construyÃ³ una validaciÃ³n,
-    # el tipo no requiere una validaciÃ³n nativa en Excel.
+    # Si no se construye una validacion,
+    # el tipo no requiere una validacion nativa en Excel.
     if dv is None:
         return None
 
     # --------------------------------------------------------
-    # 4. CONFIGURACIÃ“N COMÃšN
+    # 4. CONFIGURACION
     # --------------------------------------------------------
 
-    # La obligatoriedad se controla tambiÃ©n mediante las
+    # La obligatoriedad se controla también mediante las
     # validaciones de obligatoriedad y el validador post-hoc.
     dv.allow_blank = not rule.required
 
@@ -367,7 +367,7 @@ def build_type_validation(
 
 
 # ============================================================
-# CONSTRUCCIÃ“N DE MENSAJES DE ERROR
+# CONSTRUCCIONN DE MENSAJES DE ERROR
 # ============================================================
 
 def _build_error_text(
@@ -380,15 +380,15 @@ def _build_error_text(
 
     column = f"'{rule.column_name}'"
 
-    # Errores de tipos numÃ©ricos.
+    # Errores de tipos numericos.
     if rule.datatype == DataType.INTEGER:
         return (
-            f"{column} debe contener un nÃºmero entero."
+            f"{column} debe contener un número entero."
         )
 
     if rule.datatype == DataType.DECIMAL:
         return (
-            f"{column} debe contener un valor numÃ©rico."
+            f"{column} debe contener un valor numérico."
         )
 
     # Error de fecha.
@@ -401,7 +401,7 @@ def _build_error_text(
         )
 
         return (
-            f"{column} debe contener una fecha vÃ¡lida "
+            f"{column} debe contener una fecha válida "
             f"(formato {fmt})."
         )
 
@@ -437,7 +437,7 @@ def _build_error_text(
             f"{rule.max_length} caracteres."
         )
 
-    return f"Valor invÃ¡lido para {column}."
+    return f"Valor inválido para {column}."
 
 
 # ============================================================
@@ -460,7 +460,7 @@ def build_business_rule_validation(
         - non_negative_with_min_length
         - email_format
 
-    La regla date_after_column se resuelve mediante una funciÃ³n
+    La regla date_after_column se resuelve mediante una función
     independiente porque necesita la referencia de otra columna.
 
     Args:
@@ -468,21 +468,21 @@ def build_business_rule_validation(
             Tipo de regla de negocio.
 
         params:
-            ParÃ¡metros de configuraciÃ³n de la regla.
+            parámetros de configuración de la regla.
 
         column_letter:
-            Letra de la columna donde se aplica la validaciÃ³n.
+            Letra de la columna donde se aplica la validación.
 
         rule:
             Regla general asociada al campo. Es opcional.
 
     Returns:
-        DataValidation si el tipo de regla estÃ¡ soportado.
+        DataValidation si el tipo de regla está soportado.
         None si debe resolverse desde otro lugar.
     """
 
     # --------------------------------------------------------
-    # 1. FECHA DENTRO DE LOS ÃšLTIMOS N AÃ‘OS
+    # 1. FECHA DENTRO DE LOS ULTIMOS AÑOS
     # --------------------------------------------------------
 
     if kind == "date_within_past_years":
@@ -497,7 +497,7 @@ def build_business_rule_validation(
         )
 
     # --------------------------------------------------------
-    # 2. VALOR NUMÃ‰RICO NO NEGATIVO
+    # 2. VALOR NUMERICO NO NEGATIVO
     # --------------------------------------------------------
 
     elif kind == "non_negative":
@@ -509,7 +509,7 @@ def build_business_rule_validation(
         )
 
     # --------------------------------------------------------
-    # 3. VALOR NO NEGATIVO CON LONGITUD MÃNIMA
+    # 3. VALOR NO NEGATIVO CON LONGITUD MINIMA
     # --------------------------------------------------------
 
     elif kind == "non_negative_with_min_length":
@@ -519,12 +519,12 @@ def build_business_rule_validation(
         row_cell = f"{column_letter}2"
 
         # Comprueba:
-        #   - Que el contenido tenga la longitud mÃ­nima.
-        #   - Que pueda convertirse en nÃºmero.
+        #   - Que el contenido tenga la longitud minima.
+        #   - Que pueda convertirse en número.
         #   - Que su valor sea mayor o igual a cero.
         #
         # IFERROR evita que VALUE genere errores ante texto
-        # que no representa un valor numÃ©rico.
+        # que no representa un valor númerico.
         dv = DataValidation(
             type="custom",
             formula1=(
@@ -537,21 +537,21 @@ def build_business_rule_validation(
         )
 
     # --------------------------------------------------------
-    # 4. FORMATO BÃSICO DE CORREO ELECTRÃ“NICO
+    # 4. FORMATO BÁSICO DE CORREO ELECTRÓNICO
     # --------------------------------------------------------
 
     elif kind == "email_format":
 
         row_cell = f"{column_letter}2"
 
-        # Esta fÃ³rmula realiza una comprobaciÃ³n bÃ¡sica:
-        #   - Debe existir exactamente un sÃ­mbolo @.
+        # Esta formula realiza una comprobación básica:
+        #   - Debe existir exactamente un símbolo @.
         #   - Debe existir texto antes del @.
-        #   - Debe existir texto despuÃ©s del @.
+        #   - Debe existir texto después del @.
         #   - Debe existir un punto en el dominio.
         #   - No se permiten espacios.
         #
-        # No sustituye la validaciÃ³n completa del post-hoc.
+        # No sustituye la validación completa del post-hoc.
         dv = DataValidation(
             type="custom",
             formula1=(
@@ -584,10 +584,10 @@ def build_business_rule_validation(
         return None
 
     # --------------------------------------------------------
-    # 6. CONFIGURACIÃ“N COMÃšN DE LA REGLA DE NEGOCIO
+    # 6. CONFIGURACION COMUN DE LA REGLA DE NEGOCIO
     # --------------------------------------------------------
 
-    # Se permite vacÃ­o en esta validaciÃ³n individual.
+    # Se permite vacio en esta validacion individual.
     # La obligatoriedad debe controlarse mediante la regla
     # general del campo y el validador post-hoc.
     dv.allow_blank = True
@@ -630,7 +630,7 @@ def build_business_rule_validation(
 
 
 # ============================================================
-# VALIDACIÃ“N DE FECHAS ENTRE COLUMNAS
+# VALIDACION DE FECHAS ENTRE COLUMNAS
 # ============================================================
 
 def build_date_after_column_validation(
@@ -640,7 +640,7 @@ def build_date_after_column_validation(
     strict: bool = False,
 ) -> DataValidation:
     """
-    Construye una validaciÃ³n que compara dos fechas
+    Construye una validación que compara dos fechas
     de la misma fila.
 
     Ejemplo:
@@ -651,10 +651,10 @@ def build_date_after_column_validation(
             Letra de la columna que contiene la fecha evaluada.
 
         after_column_letter:
-            Letra de la columna con la fecha de comparaciÃ³n.
+            Letra de la columna con la fecha de comparación.
 
         after_column_name:
-            Nombre de la columna de comparaciÃ³n. Se utiliza
+            Nombre de la columna de comparación. Se utiliza
             para construir el mensaje informativo.
 
         strict:
@@ -662,16 +662,16 @@ def build_date_after_column_validation(
             True: exige una fecha posterior (>).
 
     IMPORTANTE:
-    La fÃ³rmula utiliza la fila 2 como referencia.
+    La fórmula utiliza la fila 2 como referencia.
     El rango aplicado debe comenzar en esa fila.
     """
 
-    # Define el operador de comparaciÃ³n.
+    # Define el operador de comparación.
     operator = ">" if strict else ">="
 
-    # La validaciÃ³n permite que la fecha evaluada estÃ© vacÃ­a.
+    # La validación permite que la fecha evaluada este vacia.
     # Si tiene un valor, ambas celdas deben contener fechas
-    # reconocidas como valores numÃ©ricos por Excel.
+    # reconocidas como valores numericos por Excel.
     dv = DataValidation(
         type="custom",
         formula1=(
@@ -689,7 +689,7 @@ def build_date_after_column_validation(
     dv.showErrorMessage = True
     dv.errorTitle = "Regla de negocio"
 
-    # Mensaje de error segÃºn el operador utilizado.
+    # Mensaje de error segun el operador utilizado.
     if strict:
 
         dv.error = (

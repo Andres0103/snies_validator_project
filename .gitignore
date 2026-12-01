@@ -81,3 +81,10 @@ Backend/salida/*/*.xlsx
 Thumbs.db
 ehthumbs.db
 Desktop.ini
+
+#pruebas
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
