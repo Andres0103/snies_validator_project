@@ -49,6 +49,20 @@ export const routes: Routes = [
         }
       },
 
+      // INCIDENCIAS GENERALES
+      {
+        path: 'issues',
+        loadComponent: () =>
+          import('./features/issues/issues')
+            .then(m => m.Issues),
+        title: 'Incidencias generales | NEBULA',
+        data: {
+          headerTitle: 'Consulta de incidencias',
+          headerDescription:
+            'Consulta los errores y advertencias de todos los módulos'
+        }
+      },
+
       // EXTENSIÓN - HISTORIAL
       {
         path: 'extension/history',
@@ -107,13 +121,6 @@ export const routes: Routes = [
           headerDescription:
             'Consulta los errores y advertencias de las plantillas SNIES'
         }
-      },
-
-      // COMPATIBILIDAD CON LA RUTA ANTERIOR DE INCIDENCIAS
-      {
-        path: 'issues',
-        redirectTo: 'extension/issues',
-        pathMatch: 'full'
       }
     ]
   },
