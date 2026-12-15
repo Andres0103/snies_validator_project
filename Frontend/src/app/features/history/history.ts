@@ -1,5 +1,4 @@
-
-import { Component, OnInit, inject, ChangeDetectorRef, ElementRef, ViewChild } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef, ElementRef, ViewChild, HostListener } from '@angular/core';
 
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -58,10 +57,7 @@ export class History implements OnInit {
     'INSCRITOS_RELACION_INSCRITOS',
   ]);
 
-  private readonly resourceTemplates = new Set([
-    'RECURSO_HISTORICO',
-    'ACTIVIDAD_BIENESTAR',
-  ]);
+  private readonly resourceTemplates = new Set(['RECURSO_HISTORICO', 'ACTIVIDAD_BIENESTAR']);
 
   private get allowedTemplates(): Set<string> {
     if (this.modulo === 'extension') {
@@ -86,6 +82,9 @@ export class History implements OnInit {
   @ViewChild('historyTop')
   private historyTop?: ElementRef<HTMLElement>;
 
+  @ViewChild('dateFilter')
+  private dateFilter?: ElementRef<HTMLElement>;
+
   @ViewChild('historyDetail')
   private historyDetail?: ElementRef<HTMLElement>;
 
@@ -96,6 +95,9 @@ export class History implements OnInit {
   validations: LocalValidationRecord[] = [];
 
   selectedValidation: LocalValidationRecord | null = null;
+
+  /** Indica si el detalle se abrió desde Actividad reciente del dashboard. */
+  openedFromDashboard = false;
 
   issues: ValidationIssue[] = [];
 
@@ -121,25 +123,6 @@ export class History implements OnInit {
     return [...new Set(this.issues.map((issue) => issue.columna).filter(Boolean))].sort((a, b) =>
       a.localeCompare(b),
     );
-  }
-
-  /**
-   * Devuelve las hojas donde se encontraron incidencias
-   * para un archivo determinado dentro de la validación seleccionada.
-   */
-  getIssueSheets(fileName: string): string[] {
-    if (!this.selectedValidation) {
-      return [];
-    }
-
-    return [
-      ...new Set(
-        (this.selectedValidation.issues ?? [])
-          .filter((issue) => issue.nombre_archivo === fileName)
-          .map((issue) => issue.hoja)
-          .filter((sheet): sheet is string => Boolean(sheet)),
-      ),
-    ].sort((a, b) => a.localeCompare(b));
   }
 
   // =========================================================
@@ -345,6 +328,155 @@ export class History implements OnInit {
 
   searchDate = '';
 
+  calendarOpen = false;
+
+  calendarView: 'days' | 'monthYear' = 'days';
+
+  calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+
+  readonly calendarMonths = [
+    { value: 0, label: 'Ene' },
+    { value: 1, label: 'Feb' },
+    { value: 2, label: 'Mar' },
+    { value: 3, label: 'Abr' },
+    { value: 4, label: 'May' },
+    { value: 5, label: 'Jun' },
+    { value: 6, label: 'Jul' },
+    { value: 7, label: 'Ago' },
+    { value: 8, label: 'Sep' },
+    { value: 9, label: 'Oct' },
+    { value: 10, label: 'Nov' },
+    { value: 11, label: 'Dic' },
+  ];
+
+  readonly calendarWeekdays = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+
+  get calendarMonthLabel(): string {
+    const month = this.calendarMonth.toLocaleDateString('es-CO', {
+      month: 'long',
+    });
+    const year = this.calendarMonth.getFullYear();
+    return `${month} ${year}`;
+  }
+
+  get calendarDays(): Array<{
+    dateKey: string;
+    dayNumber: number;
+    isCurrentMonth: boolean;
+    isToday: boolean;
+    isSelected: boolean;
+    ariaLabel: string;
+  }> {
+    const year = this.calendarMonth.getFullYear();
+    const month = this.calendarMonth.getMonth();
+    const firstWeekday = new Date(year, month, 1).getDay();
+    const gridStart = new Date(year, month, 1 - firstWeekday);
+    const todayKey = this.toDateKey(new Date());
+
+    return Array.from({ length: 42 }, (_, index) => {
+      const date = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + index);
+      const dateKey = this.toDateKey(date);
+      return {
+        dateKey,
+        dayNumber: date.getDate(),
+        isCurrentMonth: date.getMonth() === month,
+        isToday: dateKey === todayKey,
+        isSelected: dateKey === this.searchDate,
+        ariaLabel: date.toLocaleDateString('es-CO', {
+          weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+        }),
+      };
+    });
+  }
+
+  private toDateKey(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  formatSelectedDate(): string {
+    if (!this.searchDate) return '';
+    const [year, month, day] = this.searchDate.split('-').map(Number);
+    return new Date(year, month - 1, day).toLocaleDateString('es-CO', {
+      day: '2-digit', month: '2-digit', year: 'numeric',
+    });
+  }
+
+  toggleCalendar(): void {
+    this.calendarOpen = !this.calendarOpen;
+    if (this.calendarOpen) {
+      this.calendarView = 'days';
+      const baseDate = this.searchDate
+        ? new Date(`${this.searchDate}T12:00:00`)
+        : new Date();
+      this.calendarMonth = new Date(baseDate.getFullYear(), baseDate.getMonth(), 1);
+    }
+  }
+
+  openMonthYearPicker(): void {
+    this.calendarView = 'monthYear';
+  }
+
+  closeMonthYearPicker(): void {
+    this.calendarView = 'days';
+  }
+
+  selectCalendarMonth(month: number): void {
+    this.calendarMonth = new Date(this.calendarMonth.getFullYear(), month, 1);
+    this.calendarView = 'days';
+  }
+
+  setCalendarYear(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const year = Number(input.value);
+    if (!Number.isInteger(year) || year < 1900 || year > 2100) {
+      input.value = String(this.calendarMonth.getFullYear());
+      return;
+    }
+    this.calendarMonth = new Date(year, this.calendarMonth.getMonth(), 1);
+  }
+
+  changeCalendarMonth(offset: number): void {
+    this.calendarMonth = new Date(
+      this.calendarMonth.getFullYear(),
+      this.calendarMonth.getMonth() + offset,
+      1,
+    );
+  }
+
+  changeCalendarYear(offset: number): void {
+    this.calendarMonth = new Date(
+      this.calendarMonth.getFullYear() + offset,
+      this.calendarMonth.getMonth(),
+      1,
+    );
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const target = event.target;
+    if (target instanceof Node && !this.dateFilter?.nativeElement.contains(target)) {
+      this.calendarOpen = false;
+    }
+  }
+
+  selectCalendarDate(dateKey: string): void {
+    this.searchDate = dateKey;
+    this.calendarView = 'days';
+    // Mantener el calendario abierto para permitir cambiar la fecha
+    // varias veces. Se cerrará al hacer clic fuera del selector.
+  }
+
+  selectToday(): void {
+    const today = new Date();
+    this.searchDate = this.toDateKey(today);
+    this.calendarMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+    this.calendarView = 'days';
+    this.calendarOpen = false;
+  }
+
   // =========================================================
   // ESTADOS DE LA INTERFAZ
   // =========================================================
@@ -395,18 +527,13 @@ export class History implements OnInit {
   // CAMBIO DE FECHA
   // =========================================================
 
-  onDateChange(event: Event): void {
-    const input = event.target as HTMLInputElement;
-
-    this.searchDate = input.value;
-  }
-
   // =========================================================
   // LIMPIEZA DE FECHA
   // =========================================================
 
   clearDateFilter(): void {
     this.searchDate = '';
+    this.calendarOpen = false;
   }
 
   // =========================================================
@@ -429,6 +556,7 @@ export class History implements OnInit {
         .filter((validation): validation is LocalValidationRecord => validation !== null);
 
       const selectedId = this.route.snapshot.queryParamMap.get('id');
+      this.openedFromDashboard = this.route.snapshot.queryParamMap.get('origen') === 'dashboard';
 
       // Apertura desde Dashboard.
       if (selectedId) {
@@ -566,15 +694,34 @@ export class History implements OnInit {
   }
 
   // =========================================================
-  // CERRAR DETALLE
+  // REGRESAR AL ORIGEN DEL DETALLE
   // =========================================================
 
-  closeDetails(): void {
+  /**
+   * Si el detalle se abrió desde Actividad reciente, vuelve al dashboard.
+   * Si se abrió desde el historial, conserva el comportamiento de volver
+   * a la lista y desplaza la vista hasta el inicio del historial.
+   */
+  returnToOrigin(): void {
+    if (this.openedFromDashboard) {
+      void this.router.navigate(['/']);
+      return;
+    }
+
     this.selectedValidation = null;
-
     this.issues = [];
-
     this.isLoadingIssues = false;
+
+    // Quitar el id de la URL para que al recargar no vuelva a abrir el detalle.
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { id: null, origen: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+
+    this.cdr.detectChanges();
+    this.scrollToHistoryTop();
   }
 
   // =========================================================

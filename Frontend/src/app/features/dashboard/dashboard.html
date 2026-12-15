@@ -152,8 +152,8 @@
           @for (validation of recentValidations; track validation.id) {
             <a
               class="recent-activity-item"
-              [routerLink]="['/history']"
-              [queryParams]="{ id: validation.id }"
+              [routerLink]="getHistoryRoute(validation)"
+              [queryParams]="{ id: validation.id, origen: 'dashboard' }"
               [attr.aria-label]="'Consultar historial de la validación ' + validation.id"
             >
               <!-- Icono según estado -->

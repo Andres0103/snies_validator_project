@@ -10,7 +10,7 @@ sheets:
     SEMESTRE:
       datatype: integer
       required: true
-      allowed_values: [-1, -2]
+      allowed_values: [1, 2]
       description: Semestre del periodo reportado.
 
     CODIGO_UNIDAD_ORGANIZACIONAL:

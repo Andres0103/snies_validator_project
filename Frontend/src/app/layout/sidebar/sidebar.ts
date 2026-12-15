@@ -1,29 +1,36 @@
-
-import { Component } from '@angular/core';
+import { Component, OnDestroy } from '@angular/core';
 import {
+  NavigationEnd,
   Router,
   RouterLink,
-  RouterLinkActive
+  RouterLinkActive,
 } from '@angular/router';
+import { Subscription, filter } from 'rxjs';
 
 @Component({
   selector: 'app-sidebar',
   standalone: true,
-  imports: [
-    RouterLink,
-    RouterLinkActive
-  ],
+  imports: [RouterLink, RouterLinkActive],
   templateUrl: './sidebar.html',
-  styleUrl: './sidebar.scss'
+  styleUrl: './sidebar.scss',
 })
-export class Sidebar {
-
+export class Sidebar implements OnDestroy {
   extensionExpanded = false;
   resourcesExpanded = false;
   sniesExpanded = false;
 
+  private readonly routerSubscription: Subscription;
+
   constructor(private router: Router) {
-    this.updateExpandedSections();
+    this.updateExpandedSections(this.router.url);
+
+    this.routerSubscription = this.router.events
+      .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
+      .subscribe((event) => this.updateExpandedSections(event.urlAfterRedirects));
+  }
+
+  ngOnDestroy(): void {
+    this.routerSubscription.unsubscribe();
   }
 
   toggleExtension(): void {
@@ -38,19 +45,9 @@ export class Sidebar {
     this.sniesExpanded = !this.sniesExpanded;
   }
 
-  private updateExpandedSections(): void {
-    const currentUrl = this.router.url;
-
-    if (currentUrl.startsWith('/extension')) {
-      this.extensionExpanded = true;
-    }
-
-    if (currentUrl.startsWith('/resources')) {
-      this.resourcesExpanded = true;
-    }
-
-    if (currentUrl.startsWith('/snies')) {
-      this.sniesExpanded = true;
-    }
+  private updateExpandedSections(url: string): void {
+    this.extensionExpanded = url.startsWith('/extension');
+    this.resourcesExpanded = url.startsWith('/resources');
+    this.sniesExpanded = url.startsWith('/snies');
   }
 }

@@ -154,6 +154,63 @@ export class Dashboard implements OnInit {
   }
 
   // =========================================================
+  // NAVEGACIÓN AL HISTORIAL DEL MÓDULO
+  // =========================================================
+
+  /**
+   * Determina el historial correspondiente a las plantillas del proceso.
+   * Si una validación mezcla módulos, conserva el historial general para
+   * no ocultar archivos ni incidencias de otros módulos.
+   */
+  getHistoryRoute(validation: LocalValidationRecord): string {
+    const templates = new Set<string>();
+
+    if (validation.plantilla) templates.add(validation.plantilla);
+    validation.plantillas?.forEach((template) => {
+      if (template) templates.add(template);
+    });
+    validation.archivos?.forEach((file) => {
+      if (file.plantilla) templates.add(file.plantilla);
+    });
+
+    const extensionTemplates = new Set([
+      'ACTIVIDAD_CULTURAL',
+      'CONSULTORIA',
+      'CURSOS',
+      'EDUCACION_CONTINUA',
+      'EVENTO_CULTURAL',
+      'PROYECTOS_EXTENSION',
+      'SERVICIOS_EXTENSION',
+    ]);
+
+    const sniesTemplates = new Set([
+      'ADMITIDOS',
+      'INSCRITO_PROGRAMA',
+      'INSCRITOS_RELACION_INSCRITOS',
+    ]);
+
+    const resourceTemplates = new Set([
+      'RECURSO_HISTORICO',
+      'ACTIVIDAD_BIENESTAR',
+    ]);
+
+    const belongsTo = (catalog: Set<string>) =>
+      [...templates].some((template) => catalog.has(template));
+
+    const modules = [
+      belongsTo(resourceTemplates) ? 'resources' : null,
+      belongsTo(extensionTemplates) ? 'extension' : null,
+      belongsTo(sniesTemplates) ? 'snies' : null,
+    ].filter((module): module is string => module !== null);
+
+    if (modules.length !== 1) {
+      return '/history';
+    }
+
+    return `/${modules[0]}/history`;
+  }
+
+  // =========================================================
   // INICIALIZACIÓN
   // =========================================================
 
