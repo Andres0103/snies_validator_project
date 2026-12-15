@@ -1,119 +1,126 @@
 # SNIES Validator
 
-SNIES Validator es una aplicación de validación de archivos Excel utilizada
-para comprobar la información reportada en formatos SNIES y de extensión.
-Combina un motor de reglas configurable escrito en Python con una interfaz web
-desarrollada en Angular.
+SNIES Validator is a web application for validating Excel workbooks used in
+SNIES and university extension reporting processes. It combines a configurable
+Python validation engine with an Angular frontend.
 
-## Contenido
+The system automatically identifies each workbook, applies template-specific
+and shared rules, marks Excel cells with detected issues, and generates a
+consolidated validation report.
 
-- [Funciones principales](#funciones-principales)
-- [Arquitectura](#arquitectura)
-- [Plantillas configuradas](#plantillas-configuradas)
-- [Requisitos](#requisitos)
-- [Configuración inicial](#configuración-inicial)
-- [Ejecución del sistema](#ejecución-del-sistema)
-- [Uso de la API](#uso-de-la-api)
-- [Uso por línea de comandos](#uso-por-línea-de-comandos)
-- [Pruebas](#pruebas)
-- [Resultados y almacenamiento](#resultados-y-almacenamiento)
-- [Convenciones del proyecto](#convenciones-del-proyecto)
+## Table of contents
 
-## Funciones principales
+- [Features](#features)
+- [Project structure](#project-structure)
+- [Supported templates](#supported-templates)
+- [Requirements](#requirements)
+- [Initial setup](#initial-setup)
+- [Running the application](#running-the-application)
+- [REST API](#rest-api)
+- [Command-line usage](#command-line-usage)
+- [Testing](#testing)
+- [Output and storage](#output-and-storage)
 
-- Detecta automáticamente la plantilla representada por un archivo Excel.
-- Valida nombres y estructuras de hojas, encabezados y tipos de datos.
-- Comprueba campos obligatorios y reglas condicionales.
-- Valida catálogos geográficos, académicos y administrativos.
-- Ejecuta reglas de negocio entre filas y entre hojas relacionadas.
-- Marca los errores y advertimientos en una copia del archivo Excel.
-- Agrega comentarios explicativos a las celdas observadas.
-- Genera reportes consolidados de validación en formato `.xlsx`.
-- Permite procesar uno o varios archivos desde la interfaz web o la API.
-- Conserva el historial de validaciones y sus resultados.
+## Features
 
-## Arquitectura
+- Automatic workbook/template detection.
+- Validation of sheet names, workbook structure, headers, and data types.
+- Required-field and conditional-rule validation.
+- Validation against geographic, academic, and administrative catalogs.
+- Cross-row and cross-sheet business rules.
+- Cell highlighting for errors and warnings in marked workbook copies.
+- Explanatory comments on affected cells.
+- Consolidated `.xlsx` validation reports.
+- Single or batch workbook uploads through the web interface or REST API.
+- Validation history, status, progress, issues, and artifact downloads.
+
+## Project structure
 
 ```text
 .
 ├── backend/
 │   ├── api/
-│   │   ├── routes/          # Endpoints REST
-│   │   ├── schemas/         # Modelos de entrada y respuesta
-│   │   ├── services/        # Jobs y procesamiento de validaciones
-│   │   └── storage/         # Archivos e información generada
-│   ├── catalogs/            # Catálogos maestros en YAML
-│   ├── core/                # Utilidades comunes
-│   ├── entrada/             # Archivos Excel de ejemplo
-│   ├── excel/               # Lectura, generación y marcado de Excel
-│   ├── reports/             # Generación de reportes consolidados
-│   ├── rules/               # Interpretación de reglas y perfiles
-│   │   ├── patterns/        # Reglas globales en YAML
-│   │   └── strategies/      # Estrategias de reconocimiento
-│   ├── scripts/             # Utilidades de procesamiento por terminal
-│   ├── templates/           # Configuración específica por plantilla
-│   ├── validators/          # Validadores estructurales y post-hoc
-│   ├── tests/               # Pruebas unitarias, integración y API
-│   ├── main.py              # CLI para generación y validación
-│   └── requirements.txt     # Dependencias del backend
+│   │   ├── routes/          # REST endpoints
+│   │   ├── schemas/         # API request and response models
+│   │   ├── services/        # Validation jobs and processing
+│   │   └── storage/         # Jobs and generated artifacts
+│   ├── catalogs/            # Shared YAML reference catalogs
+│   ├── core/                # Shared utilities
+│   ├── database/            # Optional Oracle database integration
+│   ├── entrada/             # Example input workbooks
+│   ├── excel/               # Workbook reading and writing
+│   ├── reports/             # Consolidated report generation
+│   ├── rules/               # Profiles and shared rule patterns
+│   ├── scripts/             # Command-line utilities
+│   ├── templates/           # Template-specific YAML configurations
+│   ├── validators/          # Structural and post-hoc validators
+│   ├── tests/               # Unit, integration, API, and regression tests
+│   ├── main.py              # Command-line entry point
+│   └── requirements.txt     # Backend dependencies
 ├── frontend/
-│   ├── public/              # Recursos públicos
+│   ├── public/              # Public assets
 │   └── src/app/
-│       ├── core/            # API, modelos y servicios compartidos
-│       ├── features/        # Validación, historial e incidencias
-│       └── layout/          # Encabezado, menú y estructura principal
+│       ├── core/            # API configuration, models, and services
+│       ├── features/        # Dashboard, validation, history, and issues
+│       └── layout/          # Header, sidebar, and main layout
 ├── pytest.ini
 └── README.md
 ```
 
-El flujo principal es:
+The main processing flow is:
 
-1. El cliente envía uno o varios archivos `.xlsx` a la API.
-2. El sistema guarda los archivos originales y crea un job de validación.
-3. Se identifica la plantilla a partir de las hojas y columnas disponibles.
-4. Los validadores aplican configuración YAML y reglas de negocio.
-5. Se generan copias marcadas, incidencias y un reporte consolidado.
-6. Angular consulta el estado, el historial y las incidencias.
+1. The Angular client uploads one or more `.xlsx` files.
+2. FastAPI stores the originals and creates a validation job.
+3. The engine identifies each workbook template.
+4. YAML configurations and Python validators process the workbook data.
+5. The system creates marked copies, issue records, and a consolidated report.
+6. The frontend displays status, progress, history, and issues.
 
-## Plantillas configuradas
+## Supported templates
 
-Las configuraciones específicas se encuentran en
-[`backend/templates/`](backend/templates/) y cubren las siguientes plantillas:
+Template configurations are located in
+[`backend/templates/`](backend/templates/) and currently include:
 
-- Actividad cultural
+- Student activity and cultural activity
 - Admitidos
 - Consultoría
 - Cursos
 - Educación continua
+- Estudiantes de primer curso
 - Evento cultural
+- Graduados
 - Inscrito en programa
 - Inscritos: relación de inscritos
+- Matriculados
+- Participante
 - Proyectos de extensión
+- Recurso histórico
 - Servicios de extensión
+- Actividad de bienestar
 
-Las reglas compartidas y los perfiles generales están en
-[`backend/rules/patterns/`](backend/rules/patterns/).
+Shared catalogs are stored in
+[`backend/catalogs/`](backend/catalogs/), and shared rule patterns are in
+[`backend/rules/`](backend/rules/).
 
-## Requisitos
+## Requirements
 
 ### Backend
 
-- Python 3.12 o compatible
+- Python 3.12 or compatible
 - `pip`
-- Las dependencias indicadas en
+- Backend packages from
   [`backend/requirements.txt`](backend/requirements.txt)
 
 ### Frontend
 
-- Node.js compatible con Angular 22
-- npm
+- Node.js and npm
+- Angular CLI 22.x
 
-## Configuración inicial
+## Initial setup
 
-Ejecute los siguientes comandos desde la raíz del repositorio en Windows
-PowerShell.
+Run the following commands from the repository root in Windows PowerShell.
 
-### 1. Crear el entorno virtual del backend
+### 1. Create the backend virtual environment
 
 ```powershell
 python -m venv backend\.venv
@@ -122,149 +129,140 @@ python -m pip install --upgrade pip
 python -m pip install -r backend\requirements.txt
 ```
 
-Si PowerShell bloquea la activación del entorno:
+If PowerShell blocks virtual environment activation:
 
 ```bat
 backend\.venv\Scripts\activate.bat
 ```
 
-### 2. Instalar el frontend
+### 2. Install frontend dependencies
 
 ```powershell
 cd frontend
 npm install
+cd ..
 ```
 
-Si `npm` solicita una actualización, utilice siempre la configuración
-del proyecto antes de actualizar dependencias globales.
+## Running the application
 
-## Ejecución del sistema
+### Start the backend
 
-### Iniciar el backend
-
-Desde la raíz del repositorio:
+From the repository root:
 
 ```powershell
 cd backend
 python -m uvicorn api.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-URLs disponibles:
+Available URLs:
 
 - API: <http://127.0.0.1:8000>
-- Documentación Swagger: <http://127.0.0.1:8000/docs>
-- Comprobación de estado: <http://127.0.0.1:8000/api/health>
+- Swagger documentation: <http://127.0.0.1:8000/docs>
+- Health check: <http://127.0.0.1:8000/api/health>
 
-### Iniciar el frontend
+### Start the frontend
 
-En una segunda terminal:
+Open a second terminal from the repository root:
 
 ```powershell
 cd frontend
 npm start
 ```
 
-La interfaz estará disponible en <http://localhost:4200>.
+The web interface is available at <http://localhost:4200/>.
 
-El frontend espera que la API esté disponible en
-`http://127.0.0.1:8000/api`, según
-[`frontend/src/app/core/config/api.config.ts`](frontend/src/app/core/config/api.config.ts).
+The frontend API base URL is configured in
+[`frontend/src/app/core/config/api.config.ts`](frontend/src/app/core/config/api.config.ts)
+as `http://127.0.0.1:8000/api`.
 
-## Uso de la API
+## REST API
 
-Todos los endpoints funcionales se registran bajo `/api`.
+Validation routes are registered under `/api`.
 
-| Método | Ruta | Descripción |
+| Method | Route | Description |
 |---|---|---|
-| `GET` | `/api/health` | Comprueba el estado de la API |
-| `POST` | `/api/validaciones` | Recibe uno o varios archivos `.xlsx` |
-| `GET` | `/api/validaciones` | Consulta el historial general |
-| `GET` | `/api/validaciones?modulo=extension` | Filtra el historial de extensión |
-| `GET` | `/api/validaciones?modulo=snies` | Filtra el historial SNIES |
-| `GET` | `/api/validaciones/{id}` | Consulta el estado y progreso |
-| `GET` | `/api/validaciones/{id}/errores` | Consulta errores y advertencias |
-| `GET` | `/api/validaciones/{id}/reporte` | Descarga el reporte consolidado |
-| `GET` | `/api/validaciones/{id}/archivos/{filename}` | Descarga un Excel marcado |
+| `GET` | `/api/health` | Checks API availability |
+| `POST` | `/api/validaciones` | Uploads one or more `.xlsx` files |
+| `GET` | `/api/validaciones` | Lists validation history |
+| `GET` | `/api/validaciones?modulo=extension` | Filters extension history |
+| `GET` | `/api/validaciones?modulo=snies` | Filters SNIES history |
+| `GET` | `/api/validaciones/{id}` | Gets status and progress |
+| `GET` | `/api/validaciones/{id}/errores` | Gets errors and warnings |
+| `GET` | `/api/validaciones/{id}/reporte` | Downloads the consolidated report |
+| `GET` | `/api/validaciones/{id}/archivos/{filename}` | Downloads a marked workbook |
 
-La carga se realiza con el campo multipart `archivos`.
+Uploads use the multipart field name `archivos`.
 
-Ejemplo desde PowerShell o `cmd`:
+PowerShell example:
 
-```bat
-curl -X POST "http://127.0.0.1:8000/api/validaciones" ^
+```powershell
+curl.exe -X POST "http://127.0.0.1:8000/api/validaciones" `
   -F "archivos=@backend\entrada\Cursos.xlsx"
 ```
 
-También puede enviar varios archivos en una misma petición:
+Multiple files can be uploaded in one request:
 
-```bat
-curl -X POST "http://127.0.0.1:8000/api/validaciones" ^
-  -F "archivos=@backend\entrada\Cursos.xlsx" ^
+```powershell
+curl.exe -X POST "http://127.0.0.1:8000/api/validaciones" `
+  -F "archivos=@backend\entrada\Cursos.xlsx" `
   -F "archivos=@backend\entrada\Actividad_cultural.xlsx"
 ```
 
-## Uso por línea de comandos
+## Command-line usage
 
-El CLI principal ofrece dos modos.
+### Generate native Excel validations
 
-### Generar plantillas con validaciones nativas
-
-```powershell
-python backend\main.py <carpeta_entrada> <carpeta_salida>
-```
-
-Ejemplo:
+This mode loads workbook templates, adds configured validations, and writes
+the processed workbooks plus a generation report.
 
 ```powershell
 python backend\main.py backend\entrada backend\salida
 ```
 
-Este modo carga las plantillas de entrada, agrega las validaciones
-configuradas y genera `reporte_generacion_validaciones.xlsx`.
+Output includes:
 
-### Validar archivos diligenciados
+- A processed copy of each input workbook.
+- `reporte_generacion_validaciones.xlsx`
 
-```powershell
-python backend\main.py --post-hoc <carpeta_entrada> <carpeta_salida>
-```
+### Validate completed workbooks
 
-Ejemplo:
+This mode detects templates, validates the populated data, and creates marked
+workbook copies plus a consolidated report.
 
 ```powershell
 python backend\main.py --post-hoc backend\entrada backend\salida
 ```
 
-Este modo genera archivos marcados con `_marcado.xlsx` al final del nombre y
-un informe consolidado `reporte_validacion_post_hoc.xlsx`.
+Output includes:
 
-Existe además una utilidad alternativa para validación post-hoc versionada:
+- Marked workbooks with the `_marcado.xlsx` suffix.
+- `reporte_validacion_post_hoc.xlsx`
+
+An additional versioned post-hoc utility is available:
 
 ```powershell
 python backend\scripts\validar_archivos.py backend\entrada backend\salida
 ```
 
-En este script cada archivo generado recibe un nombre consecutivo como
-`Cursos_validado_v1.xlsx`.
+## Testing
 
-## Pruebas
-
-Las pruebas usan `pytest` y están organizadas por responsabilidad dentro de
+Backend tests are organized under
 [`backend/tests/`](backend/tests/):
 
-- `unit/`: validadores y reglas individuales.
-- `integration/`: integración entre lectura, configuración y validación.
-- `api/`: rutas, esquemas y servicios REST.
-- `end_to_end/`: validación completa de libros.
-- `regression/`: defectos previamente corregidos.
-- `diagnostics/`: controles y herramientas de diagnóstico.
+- `unit/`: validators and individual rules.
+- `integration/`: validation pipelines and file handling.
+- `api/`: REST routes, schemas, and services.
+- `end_to_end/`: complete workbook validation.
+- `regression/`: previously detected defects.
+- `diagnostics/`: diagnostic helpers.
 
-Ejecutar todas las pruebas del backend desde la raíz:
+Run the complete backend test suite from the repository root:
 
 ```powershell
 python -m pytest
 ```
 
-Ejecutar un conjunto específico:
+Run selected test groups:
 
 ```powershell
 python -m pytest backend/tests/unit
@@ -272,47 +270,38 @@ python -m pytest backend/tests/api
 python -m pytest backend/tests/integration/test_post_hoc_integration.py
 ```
 
-Ejecutar las pruebas del frontend:
+Run frontend tests:
 
 ```powershell
 cd frontend
 npm test
 ```
 
-Crear el compilado de producción del frontend:
+Build the frontend for production:
 
 ```powershell
 npm run build
 ```
 
-Los artefactos se generan en `frontend/dist/`.
+Build output is written to `frontend/dist/`.
 
-## Resultados y almacenamiento
+## Output and storage
 
-Las ejecuciones realizadas por la API se almacenan en:
+API validation jobs are stored by UUID under:
 
 ```text
 backend/api/storage/<validation-id>/
 ```
 
-Cada operación puede contener:
+Each job may contain:
 
-- `originales/`: archivos Excel recibidos.
-- `marcados/`: copias con errores y advertencias resaltados.
-- `errores.json`: incidencias serializadas.
-- `input.json`: información de los archivos y plantillas procesadas.
-- `metadata.json`: estado, progreso y tiempos de la validación.
-- `reporte_validacion.xlsx`: reporte consolidado disponible al finalizar.
+- `originales/`: uploaded source workbooks.
+- `marcados/`: copies with errors and warnings marked.
+- `errores.json`: serialized validation issues.
+- `input.json`: detected files and template information.
+- `metadata.json`: status, progress, and timestamps.
+- `reporte_validacion.xlsx`: consolidated report.
 
-Los resultados generados por la API y los Excel de salida están excluidos del
-control de versiones mediante [`.gitignore`](.gitignore).
-
-## Convenciones del proyecto
-
-- Mantenga las reglas de una plantilla dentro de su carpeta en
-  `backend/templates/<nombre_plantilla>/`.
-- Mantenga los catálogos compartidos en `backend/catalogs/`.
-- Use nombres y rutas en minúsculas para las carpetas del backend y frontend.
-- Agregue pruebas junto a la categoría correspondiente en `backend/tests/`.
-- No modifique manualmente los archivos dentro de `backend/api/storage/`.
-- Los archivos originales no deben sobrescribirse durante las validaciones.
+Generated storage and workbook outputs are excluded by
+[`.gitignore`](.gitignore). Do not edit files in `backend/api/storage/`
+manually.
