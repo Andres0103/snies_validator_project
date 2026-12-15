@@ -440,3 +440,109 @@ def test_load_rule_configuration_rejects_catalog_not_defined(
             template_name="consultoria",
             rules_dir=rules_dir,
         )
+
+from rules.config_loader import load_rule_configuration
+
+
+def test_recurso_historico_loads_configuration():
+
+    configuration = load_rule_configuration(
+        template_name="RECURSO_HISTORICO"
+    )
+
+    assert configuration.template_name == "RECURSO_HISTORICO"
+
+    assert configuration.template_profile["main_sheet"] == (
+        "RECURSO_HISTORICO"
+    )
+
+
+def test_recurso_historico_loads_both_sheets():
+
+    configuration = load_rule_configuration(
+        template_name="RECURSO_HISTORICO"
+    )
+
+    sheets = configuration.sheet_configurations
+
+    assert "RECURSO_HISTORICO" in sheets
+
+    assert "RECURSO_HISTORICO_VOLUM_PUBLIC" in sheets
+
+
+def test_recurso_historico_loads_main_sheet_fields():
+
+    configuration = load_rule_configuration(
+        template_name="RECURSO_HISTORICO"
+    )
+
+    rules = configuration.sheet_configurations[
+        "RECURSO_HISTORICO"
+    ]["rules"]
+
+    assert "NUM_BIBLIOTECAS" in rules
+
+    assert "NUM_VOLUMENES_PROPIOS" in rules
+
+    assert "NUM_LIBROS_ELECTRONICOS" in rules
+
+    assert "TIENE_BIBLIOTECA_DIGITAL" in rules
+
+
+def test_recurso_historico_loads_complementary_sheet_fields():
+
+    configuration = load_rule_configuration(
+        template_name="RECURSO_HISTORICO"
+    )
+
+    rules = configuration.sheet_configurations[
+        "RECURSO_HISTORICO_VOLUM_PUBLIC"
+    ]["rules"]
+
+    assert "NUM_VOLUMENES_PROPIOS" in rules
+
+    assert "NUM_TITULOS_PUBLIC_PERIODICAS" in rules
+
+    assert "CODIGO_MARES_PROGRAMA_ACADEMICO" in rules
+
+    assert "PROGRAMA_ACADEMICO" in rules
+
+
+def test_recurso_historico_loads_numeric_validations():
+
+    configuration = load_rule_configuration(
+        template_name="RECURSO_HISTORICO"
+    )
+
+    validations = configuration.sheet_configurations[
+        "RECURSO_HISTORICO"
+    ]["validations"]
+
+    assert validations["NUM_BIBLIOTECAS"]["min_value"] == 0
+
+    assert validations["NUM_VOLUMENES_PROPIOS"]["min_value"] == 0
+
+
+def test_recurso_historico_loads_cross_sheet_reference():
+
+    configuration = load_rule_configuration(
+        template_name="RECURSO_HISTORICO"
+    )
+
+    references = configuration.template_profile["references"]
+
+    assert len(references) == 1
+
+    reference = references[0]
+
+    assert reference["child_sheet"] == (
+        "RECURSO_HISTORICO_VOLUM_PUBLIC"
+    )
+
+    assert reference["parent_sheet"] == "RECURSO_HISTORICO"
+
+    assert reference["key"] == [
+        "IES",
+        "AÑO",
+        "SEMESTRE",
+    ]

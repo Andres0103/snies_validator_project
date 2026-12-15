@@ -145,9 +145,13 @@ def mark_workbook(
                     else "ADVERTENCIA"
                 )
 
-                messages.append(
-                    f"{severity}: {issue.message}"
-                )
+                message = issue.message.strip()
+                severity_prefix = f"{severity}:"
+
+                if message.casefold().startswith(severity_prefix.casefold()):
+                    message = message[len(severity_prefix):].lstrip()
+
+                messages.append(f"{severity}: {message}")
 
             generated_comment = (
                 f"{MARKER_COMMENT}\n"
@@ -174,9 +178,15 @@ def mark_workbook(
             else:
                 comment_text = generated_comment
 
-            cell.comment = Comment(
+            comment = Comment(
                 comment_text,
                 "Validador SNIES",
             )
+
+            # Aumentar el tamaño de la nota en Excel.
+            comment.width = 420
+            comment.height = 180
+
+            cell.comment = comment
 
     return workbook

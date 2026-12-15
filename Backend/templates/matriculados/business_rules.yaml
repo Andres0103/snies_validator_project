@@ -1,0 +1,51 @@
+
+# Reglas de obligatoriedad condicional de MATRICULADOS.
+
+conditional_required_fields:
+
+  MATRICULADO:
+
+    ID_ESTRATO:
+      when:
+        any:
+          - all:
+              - column: AÑO
+                operator: eq
+                value: 2021
+              - column: SEMESTRE
+                operator: eq
+                value: 2
+
+          - column: AÑO
+            operator: gt
+            value: 2021
+
+    AÑO_PRIMER_CURSO:
+      when:
+        column: ES_REINTEGRO_ESTD_ANTES_DE1998
+        operator: eq
+        value: S
+
+    SEMESTRE_PRIMER_CURSO:
+      when:
+        column: ES_REINTEGRO_ESTD_ANTES_DE1998
+        operator: eq
+        value: S
+
+    VALOR_NETO_MATRICULA:
+      when:
+        column: AÑO
+        operator: gt
+        value: 2018
+
+    TELEFONO_CONTACTO:
+      when:
+        column: AÑO
+        operator: gt
+        value: 2018
+
+    EMAIL_PERSONAL:
+      when:
+        column: AÑO
+        operator: gt
+        value: 2018

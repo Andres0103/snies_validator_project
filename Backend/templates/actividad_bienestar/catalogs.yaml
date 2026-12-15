@@ -1,0 +1,9 @@
+
+master_tables:
+
+  paises:
+    file: "catalogs/Tabla_paises_SNIES.yaml"
+    records_path: "master_tables.paises.records"
+    key_column: "ID_PAIS"
+    description_column: "DESC_PAIS"
+    active_date_column: "FECHA_FINAL"

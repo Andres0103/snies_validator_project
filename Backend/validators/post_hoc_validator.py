@@ -814,6 +814,7 @@ def _get_sheet_configuration(
         ),
     }
 
+
 def _get_normalized_config_value(
     config: dict[str, Any],
     column_name: str,
@@ -862,14 +863,12 @@ def _build_column_rules(
 
     if not isinstance(validations_by_column, dict):
         raise ValueError(
-            f"Las validaciones de la hoja '{sheet_name}' "
-            "deben ser un diccionario."
+            f"Las validaciones de la hoja '{sheet_name}' " "deben ser un diccionario."
         )
 
     if not isinstance(catalogs, dict):
         raise ValueError(
-            f"Los catálogos de la hoja '{sheet_name}' "
-            "deben ser un diccionario."
+            f"Los catálogos de la hoja '{sheet_name}' " "deben ser un diccionario."
         )
 
     # --------------------------------------------------------
@@ -909,9 +908,7 @@ def _build_column_rules(
 
             configured_datatype = configured_rule.get("datatype")
             configured_required = configured_rule.get("required")
-            configured_allowed_values = configured_rule.get(
-                "allowed_values"
-            )
+            configured_allowed_values = configured_rule.get("allowed_values")
 
             # A. OBLIGATORIEDAD
 
@@ -943,9 +940,7 @@ def _build_column_rules(
                 "max_length",
                 "min_length",
             ):
-                configured_length = configured_rule.get(
-                    property_name
-                )
+                configured_length = configured_rule.get(property_name)
 
                 if configured_length is None:
                     continue
@@ -1113,9 +1108,7 @@ def _build_column_rules(
 
         if "format" in validation:
 
-            configured_formats = _normalize_date_formats(
-                validation["format"]
-            )
+            configured_formats = _normalize_date_formats(validation["format"])
 
             if not configured_formats or any(
                 not isinstance(item, str) or not item.strip()
@@ -1164,9 +1157,7 @@ def _build_column_rules(
         # 6. CARGAR allowed_values DE validations.yaml
         # ----------------------------------------------------
 
-        configured_validation_allowed_values = validation.get(
-            "allowed_values"
-        )
+        configured_validation_allowed_values = validation.get("allowed_values")
 
         if configured_validation_allowed_values is not None:
 
@@ -1183,9 +1174,7 @@ def _build_column_rules(
             parsed_allowed_values: list[AllowedValue] = []
             seen_codes: set[str] = set()
 
-            for index, item in enumerate(
-                configured_validation_allowed_values
-            ):
+            for index, item in enumerate(configured_validation_allowed_values):
 
                 if not isinstance(item, dict):
                     raise ValueError(
@@ -1198,11 +1187,7 @@ def _build_column_rules(
                 code = item.get("code")
                 label = item.get("label")
 
-                if (
-                    code is None
-                    or not isinstance(label, str)
-                    or not label.strip()
-                ):
+                if code is None or not isinstance(label, str) or not label.strip():
                     raise ValueError(
                         f"El elemento {index + 1} de "
                         "'allowed_values' en "
@@ -1251,10 +1236,7 @@ def _build_column_rules(
 
         if catalog_name is not None:
 
-            if (
-                not isinstance(catalog_name, str)
-                or not catalog_name.strip()
-            ):
+            if not isinstance(catalog_name, str) or not catalog_name.strip():
                 raise ValueError(
                     f"El catálogo de '{column_name}' "
                     f"en la hoja '{sheet_name}' "
@@ -1919,29 +1901,41 @@ def validate_workbook(
 
         for col_name, business_rule in global_business_rules.items():
 
-            if business_rule.get("kind") != "cross_row_consistency_note":
+            cross_row_rules = dict(global_business_rules)
 
+        for configured_sheet, sheet_rules in business_rules.get(
+            "sheet_scoped_rules", {}
+        ).items():
+
+            if configured_sheet.strip().casefold() != ws.title.strip().casefold():
                 continue
 
-            check_columns = business_rule.get(
-                "check_columns",
-                [],
+            cross_row_rules.update(
+                {
+                    column: rule
+                    for column, rule in sheet_rules.items()
+                    if isinstance(rule, dict)
+                }
             )
 
-            if col_name not in column_letter_by_name:
+        for col_name, business_rule in cross_row_rules.items():
 
+            if business_rule.get("kind") != "cross_row_consistency_note":
+                continue
+
+            check_columns = business_rule.get("check_columns", [])
+
+            if col_name not in column_letter_by_name:
                 continue
 
             if not check_columns or not all(
                 column in column_letter_by_name for column in check_columns
             ):
-
                 continue
 
             group_by = business_rule.get("group_by")
 
             if group_by and group_by not in column_letter_by_name:
-
                 group_by = None
 
             consistency_issues = check_code_consistency(

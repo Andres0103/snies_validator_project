@@ -64,7 +64,7 @@ def test_post_hoc_marking_preserves_original_values(tmp_path):
                 row=2,
                 column_name="VALOR",
                 value=125000,
-                message="Prueba de marcación",
+                message="ERROR: Prueba de marcación",
                 severity="error",
             )
         ],
@@ -86,5 +86,8 @@ def test_post_hoc_marking_preserves_original_values(tmp_path):
     # Comprobar que el marcado sí se aplicó.
     assert reopened["CONSULTORIA"]["D2"].comment is not None
     assert reopened["CONSULTORIA"]["D2"].fill.fgColor.rgb.endswith("FCE4E4")
+    comment_text = reopened["CONSULTORIA"]["D2"].comment.text
+    assert comment_text.count("ERROR:") == 1
+    assert "ERROR: Prueba de marcación" in comment_text
 
     reopened.close()

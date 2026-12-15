@@ -1,0 +1,11 @@
+sheets:
+  ESTUDIANTE_PRIMER_CURSO:
+
+    NUM_DOCUMENTO:
+      pattern: "^\\S+$"
+
+    ID_MUNICIPIO_PROGRAMA:
+      pattern: "^[0-9]{5}$"
+
+    COD_PRUEBA_SABER_11:
+      min_length: 8

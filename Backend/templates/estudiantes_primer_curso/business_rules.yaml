@@ -1,0 +1,58 @@
+ID_PUEBLO_INDIGENA:
+  kind: conditional_allowed_values
+  conditions:
+    - when:
+        column: ID_GRUPO_ETNICO
+        operator: eq
+        value: 1
+      forbidden_values:
+        - 0
+      message: "Si el grupo étnico es Pueblo indígena, debe informar un pueblo indígena distinto de 0."
+
+    - when:
+        column: ID_GRUPO_ETNICO
+        operator: in
+        values: [0, 2, 3, 4]
+      allowed_values:
+        - 0
+      message: "Si el grupo étnico no es Pueblo indígena, ID_PUEBLO_INDIGENA debe ser 0."
+
+
+ID_COMUNIDAD_NEGRA:
+  kind: conditional_allowed_values
+  conditions:
+    - when:
+        column: ID_GRUPO_ETNICO
+        operator: eq
+        value: 2
+      forbidden_values:
+        - 0
+      message: "Si el grupo étnico es Comunidad negra, debe informar una comunidad negra distinta de 0."
+
+    - when:
+        column: ID_GRUPO_ETNICO
+        operator: in
+        values: [0, 1, 3, 4]
+      allowed_values:
+        - 0
+      message: "Si el grupo étnico no es Comunidad negra, ID_COMUNIDAD_NEGRA debe ser 0."
+
+
+ID_TIPO_DISCAPACIDAD:
+  kind: conditional_allowed_values
+  conditions:
+    - when:
+        column: PERSONA_CON_DISCAPACIDAD
+        operator: in
+        values: [0, 2]
+      allowed_values:
+        - 0
+      message: "Si la persona no informa o no tiene discapacidad, ID_TIPO_DISCAPACIDAD debe ser 0."
+
+    - when:
+        column: PERSONA_CON_DISCAPACIDAD
+        operator: eq
+        value: 1
+      forbidden_values:
+        - 0
+      message: "Si la persona tiene discapacidad, debe informar un tipo de discapacidad distinto de 0."

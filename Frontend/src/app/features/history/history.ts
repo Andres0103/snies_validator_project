@@ -1,12 +1,5 @@
 
-import {
-  Component,
-  OnInit,
-  inject,
-  ChangeDetectorRef,
-  ElementRef,
-  ViewChild,
-} from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef, ElementRef, ViewChild } from '@angular/core';
 
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -21,7 +14,7 @@ import { ValidationIssue } from '../../core/models/validation.model';
 
 import { FormsModule } from '@angular/forms';
 
-type ValidationModule = 'extension' | 'snies';
+type ValidationModule = 'extension' | 'snies' | 'resources';
 
 @Component({
   selector: 'app-history',
@@ -31,7 +24,6 @@ type ValidationModule = 'extension' | 'snies';
   styleUrl: './history.scss',
 })
 export class History implements OnInit {
-
   // =========================================================
   // SERVICIOS
   // =========================================================
@@ -48,8 +40,7 @@ export class History implements OnInit {
   // MÓDULO ACTUAL
   // =========================================================
 
-  private readonly modulo =
-    this.route.snapshot.data['modulo'] as ValidationModule | undefined;
+  private readonly modulo = this.route.snapshot.data['modulo'] as ValidationModule | undefined;
 
   private readonly extensionTemplates = new Set([
     'ACTIVIDAD_CULTURAL',
@@ -67,6 +58,11 @@ export class History implements OnInit {
     'INSCRITOS_RELACION_INSCRITOS',
   ]);
 
+  private readonly resourceTemplates = new Set([
+    'RECURSO_HISTORICO',
+    'ACTIVIDAD_BIENESTAR',
+  ]);
+
   private get allowedTemplates(): Set<string> {
     if (this.modulo === 'extension') {
       return this.extensionTemplates;
@@ -74,6 +70,10 @@ export class History implements OnInit {
 
     if (this.modulo === 'snies') {
       return this.sniesTemplates;
+    }
+
+    if (this.modulo === 'resources') {
+      return this.resourceTemplates;
     }
 
     return new Set();
@@ -112,21 +112,32 @@ export class History implements OnInit {
   issueColumn = '';
 
   get issueFiles(): string[] {
-    return [
-      ...new Set(
-        this.issues
-          .map(issue => issue.nombre_archivo)
-          .filter(Boolean),
-      ),
-    ].sort((a, b) => a.localeCompare(b));
+    return [...new Set(this.issues.map((issue) => issue.nombre_archivo).filter(Boolean))].sort(
+      (a, b) => a.localeCompare(b),
+    );
   }
 
   get issueColumns(): string[] {
+    return [...new Set(this.issues.map((issue) => issue.columna).filter(Boolean))].sort((a, b) =>
+      a.localeCompare(b),
+    );
+  }
+
+  /**
+   * Devuelve las hojas donde se encontraron incidencias
+   * para un archivo determinado dentro de la validación seleccionada.
+   */
+  getIssueSheets(fileName: string): string[] {
+    if (!this.selectedValidation) {
+      return [];
+    }
+
     return [
       ...new Set(
-        this.issues
-          .map(issue => issue.columna)
-          .filter(Boolean),
+        (this.selectedValidation.issues ?? [])
+          .filter((issue) => issue.nombre_archivo === fileName)
+          .map((issue) => issue.hoja)
+          .filter((sheet): sheet is string => Boolean(sheet)),
       ),
     ].sort((a, b) => a.localeCompare(b));
   }
@@ -138,16 +149,13 @@ export class History implements OnInit {
   private filterValidationByModule(
     validation: LocalValidationRecord,
   ): LocalValidationRecord | null {
-
     // La ruta general conserva todos los registros.
     if (!this.modulo) {
       return validation;
     }
 
     const moduleFiles = (validation.archivos ?? []).filter(
-      file =>
-        file.plantilla !== null &&
-        this.allowedTemplates.has(file.plantilla),
+      (file) => file.plantilla !== null && this.allowedTemplates.has(file.plantilla),
     );
 
     // Si no contiene archivos del módulo, no aparece.
@@ -156,55 +164,46 @@ export class History implements OnInit {
     }
 
     // Identificamos los archivos pertenecientes al módulo.
-    const fileNames = new Set(
-      moduleFiles.map(file => file.nombre_archivo),
-    );
+    const fileNames = new Set(moduleFiles.map((file) => file.nombre_archivo));
 
     // Filtramos las incidencias por archivo.
-    const moduleIssues = (validation.issues ?? []).filter(
-      issue => fileNames.has(issue.nombre_archivo),
+    const moduleIssues = (validation.issues ?? []).filter((issue) =>
+      fileNames.has(issue.nombre_archivo),
     );
 
     // Recuperamos únicamente las plantillas del módulo.
     const templates = [
       ...new Set(
         moduleFiles
-          .map(file => file.plantilla)
+          .map((file) => file.plantilla)
           .filter((template): template is string => !!template),
       ),
     ];
 
     // Filtramos también los archivos originales.
-    const originalFiles = (
-      validation.originalFiles ?? []
-    ).filter(file => fileNames.has(file.name));
+    const originalFiles = (validation.originalFiles ?? []).filter((file) =>
+      fileNames.has(file.name),
+    );
 
     // Identificamos los archivos marcados correspondientes.
     const markedFileNames = new Set(
-      moduleFiles
-        .map(file => file.archivo_marcado)
-        .filter((name): name is string => !!name),
+      moduleFiles.map((file) => file.archivo_marcado).filter((name): name is string => !!name),
     );
 
-    const generatedFiles = (
-      validation.generatedFiles ?? []
-    ).filter(file => markedFileNames.has(file.name));
+    const generatedFiles = (validation.generatedFiles ?? []).filter((file) =>
+      markedFileNames.has(file.name),
+    );
 
     const processedFiles = moduleFiles.filter(
-      file =>
-        file.estado !== 'PENDIENTE' &&
-        file.estado !== 'PROCESANDO',
+      (file) => file.estado !== 'PENDIENTE' && file.estado !== 'PROCESANDO',
     );
 
-    const failedFiles = moduleFiles.filter(
-      file => file.estado === 'FALLIDO',
-    );
+    const failedFiles = moduleFiles.filter((file) => file.estado === 'FALLIDO');
 
     return {
       ...validation,
 
-      plantilla:
-        templates.length === 1 ? templates[0] : null,
+      plantilla: templates.length === 1 ? templates[0] : null,
 
       plantillas: templates,
 
@@ -222,18 +221,11 @@ export class History implements OnInit {
 
       total_archivos_fallidos: failedFiles.length,
 
-      total_archivos_validos:
-        processedFiles.length - failedFiles.length,
+      total_archivos_validos: processedFiles.length - failedFiles.length,
 
-      total_errores: moduleFiles.reduce(
-        (total, file) => total + file.total_errores,
-        0,
-      ),
+      total_errores: moduleFiles.reduce((total, file) => total + file.total_errores, 0),
 
-      total_advertencias: moduleFiles.reduce(
-        (total, file) => total + file.total_advertencias,
-        0,
-      ),
+      total_advertencias: moduleFiles.reduce((total, file) => total + file.total_advertencias, 0),
     };
   }
 
@@ -242,13 +234,14 @@ export class History implements OnInit {
   // =========================================================
 
   goToIssues(validation: LocalValidationRecord): void {
-
     const route =
       this.modulo === 'snies'
         ? '/snies/issues'
         : this.modulo === 'extension'
           ? '/extension/issues'
-          : '/issues';
+          : this.modulo === 'resources'
+            ? '/resources/issues'
+            : '/issues';
 
     void this.router.navigate([route], {
       queryParams: {
@@ -261,20 +254,14 @@ export class History implements OnInit {
   // CLASIFICACIÓN DE INCIDENCIAS
   // =========================================================
 
-  private getIssueType(
-    severity: string,
-  ): 'error' | 'warning' | 'other' {
-
+  private getIssueType(severity: string): 'error' | 'warning' | 'other' {
     const normalized = (severity ?? '').trim().toLowerCase();
 
     if (normalized.includes('error')) {
       return 'error';
     }
 
-    if (
-      normalized.includes('advertencia') ||
-      normalized.includes('warning')
-    ) {
+    if (normalized.includes('advertencia') || normalized.includes('warning')) {
       return 'warning';
     }
 
@@ -286,11 +273,9 @@ export class History implements OnInit {
   // =========================================================
 
   get filteredIssues(): ValidationIssue[] {
-
     const search = this.issueSearch.trim().toLowerCase();
 
-    return this.issues.filter(issue => {
-
+    return this.issues.filter((issue) => {
       const matchesSearch =
         !search ||
         [
@@ -300,30 +285,17 @@ export class History implements OnInit {
           issue.valor ?? '',
           issue.mensaje,
           String(issue.fila),
-        ].some(value =>
-          String(value).toLowerCase().includes(search),
-        );
+        ].some((value) => String(value).toLowerCase().includes(search));
 
       const type = this.getIssueType(issue.severidad);
 
-      const matchesSeverity =
-        this.issueSeverity === 'all' ||
-        type === this.issueSeverity;
+      const matchesSeverity = this.issueSeverity === 'all' || type === this.issueSeverity;
 
-      const matchesFile =
-        !this.issueFile ||
-        issue.nombre_archivo === this.issueFile;
+      const matchesFile = !this.issueFile || issue.nombre_archivo === this.issueFile;
 
-      const matchesColumn =
-        !this.issueColumn ||
-        issue.columna === this.issueColumn;
+      const matchesColumn = !this.issueColumn || issue.columna === this.issueColumn;
 
-      return (
-        matchesSearch &&
-        matchesSeverity &&
-        matchesFile &&
-        matchesColumn
-      );
+      return matchesSearch && matchesSeverity && matchesFile && matchesColumn;
     });
   }
 
@@ -343,9 +315,7 @@ export class History implements OnInit {
   // =========================================================
 
   countIssues(type: 'error' | 'warning'): number {
-    return this.issues.filter(
-      issue => this.getIssueType(issue.severidad) === type,
-    ).length;
+    return this.issues.filter((issue) => this.getIssueType(issue.severidad) === type).length;
   }
 
   // =========================================================
@@ -353,7 +323,6 @@ export class History implements OnInit {
   // =========================================================
 
   getStatusLabel(status: string | undefined | null): string {
-
     if (!status) {
       return 'No disponible';
     }
@@ -399,13 +368,11 @@ export class History implements OnInit {
   // =========================================================
 
   get filteredValidations(): LocalValidationRecord[] {
-
     if (!this.searchDate) {
       return this.validations;
     }
 
-    return this.validations.filter(validation => {
-
+    return this.validations.filter((validation) => {
       const date = new Date(validation.savedAt);
 
       if (Number.isNaN(date.getTime())) {
@@ -447,7 +414,6 @@ export class History implements OnInit {
   // =========================================================
 
   async loadHistory(): Promise<void> {
-
     this.isLoading = true;
 
     this.errorMessage = '';
@@ -455,29 +421,22 @@ export class History implements OnInit {
     this.cdr.detectChanges();
 
     try {
-
       const allValidations = await this.historyService.getAll();
 
       // Aplicamos el filtro según el módulo de la ruta.
       this.validations = allValidations
-        .map(validation => this.filterValidationByModule(validation))
-        .filter(
-          (validation): validation is LocalValidationRecord =>
-            validation !== null,
-        );
+        .map((validation) => this.filterValidationByModule(validation))
+        .filter((validation): validation is LocalValidationRecord => validation !== null);
 
-      const selectedId =
-        this.route.snapshot.queryParamMap.get('id');
+      const selectedId = this.route.snapshot.queryParamMap.get('id');
 
       // Apertura desde Dashboard.
       if (selectedId) {
-
         const requestedValidation = this.validations.find(
-          validation => validation.id === selectedId,
+          (validation) => validation.id === selectedId,
         );
 
         if (requestedValidation) {
-
           this.selectedValidation = requestedValidation;
 
           this.issues = requestedValidation.issues ?? [];
@@ -490,13 +449,8 @@ export class History implements OnInit {
             'Módulo:',
             this.modulo ?? 'general',
           );
-
         } else {
-
-          console.warn(
-            '[HISTORY] La validación no pertenece al módulo actual:',
-            selectedId,
-          );
+          console.warn('[HISTORY] La validación no pertenece al módulo actual:', selectedId);
         }
       }
 
@@ -509,28 +463,19 @@ export class History implements OnInit {
 
       // Actualizamos el registro seleccionado.
       if (this.selectedValidation && !selectedId) {
-
         const updatedRecord = this.validations.find(
-          item => item.id === this.selectedValidation?.id,
+          (item) => item.id === this.selectedValidation?.id,
         );
 
         this.selectedValidation = updatedRecord ?? null;
 
         this.issues = updatedRecord?.issues ?? [];
       }
-
     } catch (error) {
+      console.error('[HISTORY] Error consultando IndexedDB:', error);
 
-      console.error(
-        '[HISTORY] Error consultando IndexedDB:',
-        error,
-      );
-
-      this.errorMessage =
-        'No fue posible recuperar el historial almacenado en este navegador.';
-
+      this.errorMessage = 'No fue posible recuperar el historial almacenado en este navegador.';
     } finally {
-
       this.isLoading = false;
 
       this.cdr.detectChanges();
@@ -546,7 +491,6 @@ export class History implements OnInit {
   // =========================================================
 
   viewDetails(validation: LocalValidationRecord): void {
-
     this.selectedValidation = validation;
 
     this.issues = validation.issues ?? [];
@@ -557,10 +501,7 @@ export class History implements OnInit {
 
     this.clearIssueFilters();
 
-    console.log(
-      '[HISTORY] Detalle consultado:',
-      validation.id,
-    );
+    console.log('[HISTORY] Detalle consultado:', validation.id);
 
     this.scrollToDetail();
   }
@@ -570,38 +511,27 @@ export class History implements OnInit {
   // =========================================================
 
   private scrollToDetail(): void {
-
     this.cdr.detectChanges();
 
     requestAnimationFrame(() => {
+      const detailElement = this.historyDetail?.nativeElement;
 
-      const detailElement =
-        this.historyDetail?.nativeElement;
-
-      const scrollContainer =
-        document.querySelector('.page-content') as HTMLElement | null;
+      const scrollContainer = document.querySelector('.page-content') as HTMLElement | null;
 
       if (!detailElement || !scrollContainer) {
-        console.warn(
-          '[HISTORY] No se encontró el detalle o el contenedor scroll.',
-        );
+        console.warn('[HISTORY] No se encontró el detalle o el contenedor scroll.');
 
         return;
       }
 
-      const containerRect =
-        scrollContainer.getBoundingClientRect();
+      const containerRect = scrollContainer.getBoundingClientRect();
 
-      const detailRect =
-        detailElement.getBoundingClientRect();
+      const detailRect = detailElement.getBoundingClientRect();
 
       const offset = 20;
 
       const targetPosition =
-        scrollContainer.scrollTop +
-        detailRect.top -
-        containerRect.top -
-        offset;
+        scrollContainer.scrollTop + detailRect.top - containerRect.top - offset;
 
       scrollContainer.scrollTo({
         top: Math.max(0, targetPosition),
@@ -615,27 +545,19 @@ export class History implements OnInit {
   // =========================================================
 
   scrollToHistoryTop(): void {
-
     const element = this.historyTop?.nativeElement;
 
-    const scrollContainer =
-      document.querySelector('.page-content') as HTMLElement | null;
+    const scrollContainer = document.querySelector('.page-content') as HTMLElement | null;
 
     if (!element || !scrollContainer) {
       return;
     }
 
-    const containerRect =
-      scrollContainer.getBoundingClientRect();
+    const containerRect = scrollContainer.getBoundingClientRect();
 
-    const elementRect =
-      element.getBoundingClientRect();
+    const elementRect = element.getBoundingClientRect();
 
-    const targetPosition =
-      scrollContainer.scrollTop +
-      elementRect.top -
-      containerRect.top -
-      20;
+    const targetPosition = scrollContainer.scrollTop + elementRect.top - containerRect.top - 20;
 
     scrollContainer.scrollTo({
       top: Math.max(0, targetPosition),
@@ -648,7 +570,6 @@ export class History implements OnInit {
   // =========================================================
 
   closeDetails(): void {
-
     this.selectedValidation = null;
 
     this.issues = [];
@@ -661,38 +582,24 @@ export class History implements OnInit {
   // =========================================================
 
   downloadReport(validation: LocalValidationRecord): void {
-
     if (!validation.report?.blob) {
-
-      this.errorMessage =
-        'Esta validación no tiene un reporte consolidado almacenado.';
+      this.errorMessage = 'Esta validación no tiene un reporte consolidado almacenado.';
 
       return;
     }
 
-    this.downloadStoredFile(
-      validation.report,
-      `reporte_validacion_${validation.id}.xlsx`,
-    );
+    this.downloadStoredFile(validation.report, `reporte_validacion_${validation.id}.xlsx`);
   }
 
   // =========================================================
   // DESCARGA DE ARCHIVO MARCADO
   // =========================================================
 
-  downloadMarkedFile(
-    validation: LocalValidationRecord,
-    filename: string,
-  ): void {
-
-    const file = validation.generatedFiles?.find(
-      item => item.name === filename,
-    );
+  downloadMarkedFile(validation: LocalValidationRecord, filename: string): void {
+    const file = validation.generatedFiles?.find((item) => item.name === filename);
 
     if (!file) {
-
-      this.errorMessage =
-        `No se encontró el archivo marcado: ${filename}`;
+      this.errorMessage = `No se encontró el archivo marcado: ${filename}`;
 
       return;
     }
@@ -704,19 +611,11 @@ export class History implements OnInit {
   // DESCARGA DE ARCHIVO ORIGINAL
   // =========================================================
 
-  downloadOriginalFile(
-    validation: LocalValidationRecord,
-    filename: string,
-  ): void {
-
-    const file = validation.originalFiles?.find(
-      item => item.name === filename,
-    );
+  downloadOriginalFile(validation: LocalValidationRecord, filename: string): void {
+    const file = validation.originalFiles?.find((item) => item.name === filename);
 
     if (!file) {
-
-      this.errorMessage =
-        `No se encontró el archivo original: ${filename}`;
+      this.errorMessage = `No se encontró el archivo original: ${filename}`;
 
       return;
     }
@@ -728,13 +627,8 @@ export class History implements OnInit {
   // DESCARGA GENÉRICA
   // =========================================================
 
-  private downloadStoredFile(
-    file: StoredValidationFile,
-    filename: string,
-  ): void {
-
+  private downloadStoredFile(file: StoredValidationFile, filename: string): void {
     try {
-
       const url = window.URL.createObjectURL(file.blob);
 
       const link = document.createElement('a');
@@ -752,16 +646,10 @@ export class History implements OnInit {
       window.setTimeout(() => {
         window.URL.revokeObjectURL(url);
       }, 1000);
-
     } catch (error) {
+      console.error('[HISTORY] Error descargando archivo:', error);
 
-      console.error(
-        '[HISTORY] Error descargando archivo:',
-        error,
-      );
-
-      this.errorMessage =
-        'No fue posible descargar el archivo almacenado.';
+      this.errorMessage = 'No fue posible descargar el archivo almacenado.';
     }
   }
 
@@ -770,7 +658,6 @@ export class History implements OnInit {
   // =========================================================
 
   formatDate(value: string | undefined | null): string {
-
     if (!value) {
       return 'Fecha no disponible';
     }

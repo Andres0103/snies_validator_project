@@ -1,0 +1,8 @@
+main_sheet: PARTICIPANTE
+
+sheets:
+  - PARTICIPANTE
+
+record_key:
+  - ID_TIPO_DOCUMENTO
+  - NUM_DOCUMENTO

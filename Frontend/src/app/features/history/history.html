@@ -1,3 +1,4 @@
+
 <div class="container-fluid history-container">
   <!-- ENCABEZADO Y FILTROS -->
   <div class="history-toolbar mb-4" #historyTop>
@@ -60,7 +61,7 @@
       </div>
     </div>
   } @else if (validations.length === 0) {
-    <!-- HISTORIAL VACÍ -->
+    <!-- HISTORIAL VACÍO -->
     <div class="card history-empty-card">
       <div class="card-body text-center py-5">
         <i class="bi bi-clock-history fs-1 text-secondary"></i>
@@ -70,178 +71,177 @@
     </div>
   } @else {
     @if (!selectedValidation) {
-    <!-- TABLA DEL HISTORIAL -->
-    <div class="card history-card">
-      <div class="card-header">
-        <div class="history-card-heading">
-          <div>
-            <h5>Procesos registrados</h5>
-            <p>Historial de ejecuciones y resultados</p>
-          </div>
+      <!-- TABLA DEL HISTORIAL -->
+      <div class="card history-card">
+        <div class="card-header">
+          <div class="history-card-heading">
+            <div>
+              <h5>Procesos registrados</h5>
+              <p>Historial de ejecuciones y resultados</p>
+            </div>
 
-          <span class="history-count">
-            {{ filteredValidations.length }}
-          </span>
+            <span class="history-count">
+              {{ filteredValidations.length }}
+            </span>
+          </div>
         </div>
-      </div>
 
-      <div class="card-body p-0">
-        @if (filteredValidations.length === 0) {
-          <!-- SIN COINCIDENCIAS -->
-          <div class="history-empty-results">
-            <i class="bi bi-calendar-x"></i>
-            <h5>No se encontraron resultados</h5>
-            <p>No existen validaciones guardadas para la fecha seleccionada.</p>
+        <div class="card-body p-0">
+          @if (filteredValidations.length === 0) {
+            <!-- SIN COINCIDENCIAS -->
+            <div class="history-empty-results">
+              <i class="bi bi-calendar-x"></i>
+              <h5>No se encontraron resultados</h5>
+              <p>No existen validaciones guardadas para la fecha seleccionada.</p>
 
-            <button type="button" class="btn btn-outline-success" (click)="clearDateFilter()">
-              Mostrar todas las validaciones
-            </button>
-          </div>
-        } @else {
-          <div class="table-responsive">
-            <table class="table align-middle mb-0 history-table">
-              <thead>
-                <tr>
-                  <th>Fecha de guardado</th>
-                  <th>Identificador</th>
-                  <th>Nombre del archivo</th>
-                  <th>Estado</th>
-                  <th>Archivos</th>
-                  <th>Errores</th>
-                  <th>Advertencias</th>
-                  <th>Acciones</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                @for (validation of filteredValidations; track validation.id) {
+              <button type="button" class="btn btn-outline-success" (click)="clearDateFilter()">
+                Mostrar todas las validaciones
+              </button>
+            </div>
+          } @else {
+            <div class="table-responsive">
+              <table class="table align-middle mb-0 history-table">
+                <thead>
                   <tr>
-                    <!-- FECHA -->
-                    <td>
-                      <div class="history-date">
-                        {{ formatDate(validation.savedAt) }}
-                      </div>
-                    </td>
+                    <th>Fecha de guardado</th>
+                    <th>Identificador</th>
+                    <th>Nombre del archivo</th>
+                    <th>Estado</th>
+                    <th>Archivos</th>
+                    <th>Errores</th>
+                    <th>Advertencias</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
 
-                    <!-- IDENTIFICADOR -->
-                    <td>
-                      <small class="validation-id">
-                        {{ validation.id }}
-                      </small>
-                    </td>
+                <tbody>
+                  @for (validation of filteredValidations; track validation.id) {
+                    <tr>
+                      <!-- FECHA -->
+                      <td>
+                        <div class="history-date">
+                          {{ formatDate(validation.savedAt) }}
+                        </div>
+                      </td>
 
-                    <!-- ARCHIVOS ORIGINALES -->
-                    <td>
-                      <div class="history-file-names">
-                        @if (validation.originalFiles?.length) {
-                          @for (file of validation.originalFiles; track $index) {
-                            <div class="history-file-name" [title]="file.name">
-                              <i class="bi bi-file-earmark-excel"></i>
-                              <span>{{ file.name }}</span>
-                            </div>
+                      <!-- IDENTIFICADOR -->
+                      <td>
+                        <small class="validation-id">
+                          {{ validation.id }}
+                        </small>
+                      </td>
+
+                      <!-- ARCHIVOS ORIGINALES -->
+                      <td>
+                        <div class="history-file-names">
+                          @if (validation.originalFiles?.length) {
+                            @for (file of validation.originalFiles; track $index) {
+                              <div class="history-file-name" [title]="file.name">
+                                <i class="bi bi-file-earmark-excel"></i>
+                                <span>{{ file.name }}</span>
+                              </div>
+                            }
+                          } @else if (validation.archivos?.length) {
+                            @for (file of validation.archivos; track $index) {
+                              <div class="history-file-name" [title]="file.nombre_archivo">
+                                <i class="bi bi-file-earmark-excel"></i>
+                                <span>{{ file.nombre_archivo }}</span>
+                              </div>
+                            }
+                          } @else {
+                            <span class="text-secondary small"> Sin archivos registrados </span>
                           }
-                        } @else if (validation.archivos?.length) {
-                          @for (file of validation.archivos; track $index) {
-                            <div class="history-file-name" [title]="file.nombre_archivo">
-                              <i class="bi bi-file-earmark-excel"></i>
-                              <span>{{ file.nombre_archivo }}</span>
-                            </div>
-                          }
-                        } @else {
-                          <span class="text-secondary small"> Sin archivos registrados </span>
-                        }
-                      </div>
-                    </td>
+                        </div>
+                      </td>
 
-                    <!-- ESTADO -->
-                    <td>
-                      <span
-                        class="history-status"
-                        [class.status-success]="validation.estado === 'COMPLETADO'"
-                        [class.status-warning]="
-                          validation.estado === 'COMPLETADO_CON_OBSERVACIONES' ||
-                          validation.estado === 'COMPLETADO_PARCIAL'
-                        "
-                        [class.status-danger]="validation.estado === 'FALLIDO'"
-                        [class.status-neutral]="
-                          validation.estado === 'PENDIENTE' || validation.estado === 'PROCESANDO'
-                        "
-                      >
-                        {{ validation.estado }}
-                      </span>
-                    </td>
-
-                    <!-- ARCHIVOS PROCESADOS -->
-                    <td>
-                      <span class="history-metric">
-                        {{ validation.total_archivos_procesados }}/{{ validation.total_archivos }}
-                      </span>
-                    </td>
-
-                    <!-- ERRORES -->
-                    <td>
-                      <span
-                        class="history-metric"
-                        [class.metric-error]="validation.total_errores > 0"
-                      >
-                        {{ validation.total_errores }}
-                      </span>
-                    </td>
-
-                    <!-- ADVERTENCIAS -->
-                    <td>
-                      <span
-                        class="history-metric"
-                        [class.metric-warning]="validation.total_advertencias > 0"
-                      >
-                        {{ validation.total_advertencias }}
-                      </span>
-                    </td>
-
-                    <!-- ACCIONES -->
-                    <td>
-                      <div class="history-actions">
-                        <button
-                          type="button"
-                          class="btn btn-sm btn-outline-primary"
-                          (click)="viewDetails(validation)"
-                          title="Consultar detalle"
+                      <!-- ESTADO -->
+                      <td>
+                        <span
+                          class="history-status"
+                          [class.status-success]="validation.estado === 'COMPLETADO'"
+                          [class.status-warning]="
+                            validation.estado === 'COMPLETADO_CON_OBSERVACIONES' ||
+                            validation.estado === 'COMPLETADO_PARCIAL'
+                          "
+                          [class.status-danger]="validation.estado === 'FALLIDO'"
+                          [class.status-neutral]="
+                            validation.estado === 'PENDIENTE' || validation.estado === 'PROCESANDO'
+                          "
                         >
-                          <i class="bi bi-eye"></i>
-                          <span>Ver</span>
-                        </button>
+                          {{ validation.estado }}
+                        </span>
+                      </td>
 
-                        <button
-                          type="button"
-                          class="btn btn-sm btn-outline-success"
-                          (click)="goToIssues(validation)"
-                          title="Consultar incidencias"
+                      <!-- ARCHIVOS PROCESADOS -->
+                      <td>
+                        <span class="history-metric">
+                          {{ validation.total_archivos_procesados }}/{{ validation.total_archivos }}
+                        </span>
+                      </td>
+
+                      <!-- ERRORES -->
+                      <td>
+                        <span
+                          class="history-metric"
+                          [class.metric-error]="validation.total_errores > 0"
                         >
-                          <i class="bi bi-exclamation-triangle"></i>
-                        </button>
+                          {{ validation.total_errores }}
+                        </span>
+                      </td>
 
-                        @if (validation.report?.blob) {
+                      <!-- ADVERTENCIAS -->
+                      <td>
+                        <span
+                          class="history-metric"
+                          [class.metric-warning]="validation.total_advertencias > 0"
+                        >
+                          {{ validation.total_advertencias }}
+                        </span>
+                      </td>
+
+                      <!-- ACCIONES -->
+                      <td>
+                        <div class="history-actions">
+                          <button
+                            type="button"
+                            class="btn btn-sm btn-outline-primary"
+                            (click)="viewDetails(validation)"
+                            title="Consultar detalle"
+                          >
+                            <i class="bi bi-eye"></i>
+                            <span>Ver</span>
+                          </button>
+
                           <button
                             type="button"
                             class="btn btn-sm btn-outline-success"
-                            (click)="downloadReport(validation)"
-                            title="Descargar reporte consolidado"
+                            (click)="goToIssues(validation)"
+                            title="Consultar incidencias"
                           >
-                            <i class="bi bi-download"></i>
+                            <i class="bi bi-exclamation-triangle"></i>
                           </button>
-                        }
-                      </div>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        }
-      
+
+                          @if (validation.report?.blob) {
+                            <button
+                              type="button"
+                              class="btn btn-sm btn-outline-success"
+                              (click)="downloadReport(validation)"
+                              title="Descargar reporte consolidado"
+                            >
+                              <i class="bi bi-download"></i>
+                            </button>
+                          }
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
       </div>
-    </div>
-    } <!-- Cierra @if (!selectedValidation) -->
+    }
 
     <!-- DETALLE DE LA VALIDACIÓN -->
     @if (selectedValidation) {
@@ -377,6 +377,20 @@
                     <div class="text-secondary small">
                       {{ file.total_errores }} errores | {{ file.total_advertencias }} advertencias
                     </div>
+
+                    @if (getIssueSheets(file.nombre_archivo).length > 0) {
+                      <div class="file-issue-sheets">
+                        <span class="file-issue-sheets-label">
+                          Hojas con incidencias:
+                        </span>
+
+                        @for (sheet of getIssueSheets(file.nombre_archivo); track sheet) {
+                          <span class="file-sheet-tag">
+                            {{ sheet }}
+                          </span>
+                        }
+                      </div>
+                    }
                   </div>
 
                   @if (file.archivo_marcado) {

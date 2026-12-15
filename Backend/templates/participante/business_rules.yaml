@@ -1,0 +1,23 @@
+# Reglas de obligatoriedad condicional de PARTICIPANTE.
+# Fuente principal: Manual MEN V8.12.
+
+conditional_required_fields:
+
+  PARTICIPANTE:
+
+    FECHA_EXPEDICION:
+      when:
+        any:
+          - column: ID_TIPO_DOCUMENTO
+            operator: eq
+            value: CC
+          - column: ID_TIPO_DOCUMENTO
+            operator: eq
+            value: PT
+
+    ID_MUNICIPIO:
+      when:
+        all:
+          - column: ID_PAIS
+            operator: eq
+            value: 170

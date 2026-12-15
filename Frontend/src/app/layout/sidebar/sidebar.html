@@ -1,7 +1,6 @@
 
 <aside class="sidebar">
 
-  <!-- IDENTIDAD DE NEBULA -->
   <div class="sidebar-brand">
     <div class="brand-icon">
       <span>N</span>
@@ -13,7 +12,6 @@
     </div>
   </div>
 
-  <!-- NAVEGACIÓN PRINCIPAL -->
   <div class="sidebar-section">
     <span class="section-title">ESPACIO DE TRABAJO</span>
 
@@ -42,9 +40,8 @@
         <span>Validación de información</span>
       </a>
 
-      <!-- MÓDULO EXTENSIÓN -->
+      <!-- EXTENSIÓN -->
       <section class="module-group">
-
         <button
           type="button"
           class="module-heading"
@@ -55,7 +52,10 @@
         >
           <div class="module-icon module-icon-extension">EX</div>
 
-          <span class="module-title">Extensión</span>
+          <div class="module-heading-info">
+            <span class="module-title">Extensión</span>
+            <span class="module-subtitle">MEN</span>
+          </div>
 
           <i
             class="bi bi-chevron-down module-chevron"
@@ -65,7 +65,6 @@
 
         @if (extensionExpanded) {
           <div id="extension-links" class="module-links">
-
             <a
               class="nav-item module-link"
               routerLink="/extension/history"
@@ -85,15 +84,60 @@
               <i class="bi bi-exclamation-diamond"></i>
               <span>Consulta de incidencias</span>
             </a>
-
           </div>
         }
-
       </section>
 
-      <!-- MÓDULO POBLACIÓN ESTUDIANTIL -->
+      <!-- RECURSOS INSTITUCIONALES -->
       <section class="module-group">
+        <button
+          type="button"
+          class="module-heading"
+          [class.expanded]="resourcesExpanded"
+          [attr.aria-expanded]="resourcesExpanded"
+          aria-controls="resources-links"
+          (click)="toggleResources()"
+        >
+          <div class="module-icon module-icon-resources">RI</div>
 
+          <div class="module-heading-info">
+            <span class="module-title">Recursos institucionales</span>
+            <span class="module-subtitle">MEN</span>
+          </div>
+
+          <i
+            class="bi bi-chevron-down module-chevron"
+            [class.rotated]="resourcesExpanded"
+          ></i>
+        </button>
+
+        @if (resourcesExpanded) {
+          <div id="resources-links" class="module-links">
+            <a
+              class="nav-item module-link"
+              routerLink="/resources/history"
+              routerLinkActive="active"
+              title="Historial de Recursos Institucionales"
+            >
+              <i class="bi bi-clock-history"></i>
+              <span>Historial</span>
+            </a>
+
+            <a
+              class="nav-item module-link"
+              routerLink="/resources/issues"
+              routerLinkActive="active"
+              title="Consulta de incidencias de Recursos Institucionales"
+            >
+              <i class="bi bi-exclamation-diamond"></i>
+              <span>Consulta de incidencias</span>
+            </a>
+          </div>
+        }
+      </section>
+
+      <!-- POBLACIÓN ESTUDIANTIL -->
+      <section class="module-group">
         <button
           type="button"
           class="module-heading"
@@ -117,7 +161,6 @@
 
         @if (sniesExpanded) {
           <div id="snies-links" class="module-links">
-
             <a
               class="nav-item module-link"
               routerLink="/snies/history"
@@ -137,10 +180,8 @@
               <i class="bi bi-exclamation-diamond"></i>
               <span>Consulta de incidencias</span>
             </a>
-
           </div>
         }
-
       </section>
 
     </nav>

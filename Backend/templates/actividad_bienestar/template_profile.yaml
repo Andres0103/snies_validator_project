@@ -1,0 +1,32 @@
+
+main_sheet: ACTIVIDAD_BIENESTAR
+
+sheets:
+  - ACTIVIDAD_BIENESTAR
+  - ACT_BIENESTAR_BENEFICIARIOS
+  - ACT_BIENESTAR_REC_HUMANO
+
+record_key:
+  - AÑO
+  - SEMESTRE
+  - CODIGO_UNIDAD_ORGANIZACIONAL
+  - CODIGO_ACTIVIDAD
+
+references:
+  - child_sheet: ACT_BIENESTAR_BENEFICIARIOS
+    parent_sheet: ACTIVIDAD_BIENESTAR
+    key:
+      - AÑO
+      - SEMESTRE
+      - CODIGO_UNIDAD_ORGANIZACIONAL
+      - CODIGO_ACTIVIDAD
+
+  - child_sheet: ACT_BIENESTAR_REC_HUMANO
+    parent_sheet: ACTIVIDAD_BIENESTAR
+    key:
+      - AÑO
+      - SEMESTRE
+      - CODIGO_UNIDAD_ORGANIZACIONAL
+      - CODIGO_ACTIVIDAD
+
+template_code: 92

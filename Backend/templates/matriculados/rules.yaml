@@ -1,0 +1,105 @@
+
+# Reglas de la plantilla MATRICULADOS
+# Fuente: Manual conceptual SNIES 2.11 y Manual MEN V8.12.
+# Se conservan los encabezados exactos del Excel oficial.
+
+sheets:
+  MATRICULADO:
+
+    AÑO:
+      datatype: integer
+      required: true
+      exact_length: 4
+
+    SEMESTRE:
+      datatype: integer
+      required: true
+      exact_length: 1
+      allowed_values: [1, 2]
+
+    ID_TIPO_DOCUMENTO:
+      datatype: alphanumeric
+      required: true
+      exact_length: 2
+      allowed_values: [CC, DE, CE, TI, PS, CA, PT]
+
+    NUM_DOCUMENTO:
+      datatype: alphanumeric
+      required: true
+      max_length: 30
+
+    CODIGO_ESTUDIANTE:
+      datatype: alphanumeric
+      required: true
+      max_length: 20
+
+    PRO_CONSECUTIVO:
+      datatype: integer
+      required: true
+      max_length: 6
+
+    ID_MUNICIPIO:
+      datatype: alphanumeric
+      required: true
+      exact_length: 5
+
+    FECHA_NACIMIENTO:
+      datatype: date
+      required: false
+      date_formats:
+        - "%d/%m/%Y"
+        - "%d-%m-%Y"
+
+    ID_PAIS_NACIMIENTO:
+      datatype: integer
+      required: false
+      max_length: 3
+
+    ID_MUNICIPIO_NACIMIENTO:
+      datatype: alphanumeric
+      required: false
+      exact_length: 5
+
+    ID_ZONA_RESIDENCIA:
+      datatype: integer
+      required: true
+      exact_length: 1
+      allowed_values: [1, 2]
+
+    ID_ESTRATO:
+      datatype: integer
+      required: false
+      exact_length: 1
+      allowed_values: [0, 1, 2, 3, 4, 5, 6, 7]
+
+    ES_REINTEGRO_ESTD_ANTES_DE1998:
+      datatype: alphanumeric
+      required: true
+      exact_length: 1
+      allowed_values: [S, N]
+
+    AÑO_PRIMER_CURSO:
+      datatype: integer
+      required: false
+      exact_length: 4
+
+    SEMESTRE_PRIMER_CURSO:
+      datatype: integer
+      required: false
+      exact_length: 1
+      allowed_values: [1, 2]
+
+    VALOR_NETO_MATRICULA:
+      datatype: decimal
+      required: false
+
+    TELEFONO_CONTACTO:
+      datatype: integer
+      required: false
+      min_length: 7
+      max_length: 15
+
+    EMAIL_PERSONAL:
+      datatype: alphanumeric
+      required: false
+      max_length: 200

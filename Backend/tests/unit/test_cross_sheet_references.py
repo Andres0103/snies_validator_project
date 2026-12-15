@@ -226,3 +226,80 @@ def test_build_row_key_normalizes_all_components():
     )
 
     assert result == ("2026", "-1", "CON-001")
+
+from openpyxl import Workbook
+
+from validators.cross_sheet_validator import validate_sheet_references
+
+
+def create_recurso_historico_workbook(
+    parent_rows,
+    child_rows,
+):
+    workbook = Workbook()
+
+    parent = workbook.active
+    parent.title = "RECURSO_HISTORICO"
+
+    parent.append([
+        "IES",
+        "AÑO",
+        "SEMESTRE",
+    ])
+
+    for row in parent_rows:
+        parent.append(row)
+
+    child = workbook.create_sheet(
+        "RECURSO_HISTORICO_VOLUM_PUBLIC"
+    )
+
+    child.append([
+        "IES",
+        "AÑO",
+        "SEMESTRE",
+        "CODIGO_MARES_PROGRAMA_ACADEMICO",
+    ])
+
+    for row in child_rows:
+        child.append(row)
+
+    return workbook
+
+
+def test_recurso_historico_matching_reference():
+
+    workbook = create_recurso_historico_workbook(
+        parent_rows=[
+            ["1201", 2026, 2],
+        ],
+        child_rows=[
+            ["1201", 2026, 2, "12345"],
+        ],
+    )
+
+    issues = validate_sheet_references(
+        workbook,
+        "RECURSO_HISTORICO",
+    )
+
+    assert issues == []
+
+
+def test_recurso_historico_missing_parent_reference():
+
+    workbook = create_recurso_historico_workbook(
+        parent_rows=[
+            ["1201", 2026, 2],
+        ],
+        child_rows=[
+            ["9999", 2026, 2, "12345"],
+        ],
+    )
+
+    issues = validate_sheet_references(
+        workbook,
+        "RECURSO_HISTORICO",
+    )
+
+    assert len(issues) == 1

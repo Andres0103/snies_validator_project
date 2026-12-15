@@ -219,6 +219,7 @@ def test_alphanumeric_accepts_letters_numbers_and_punctuation(value):
         "Texto €",
         "Proyecto + especial",
         "Texto = resultado",
+        "36° Festival Internacional",
     ],
 )
 def test_alphanumeric_rejects_unsupported_symbols(value):
@@ -228,6 +229,8 @@ def test_alphanumeric_rejects_unsupported_symbols(value):
 
     assert len(issues) == 1
     assert "puntuación" in issues[0].message.lower()
+    assert "tildes y ñ" in issues[0].message
+    assert "°, $, + o =" in issues[0].message
 
 
 # ============================================================
@@ -435,7 +438,7 @@ def test_max_length_rejects_value_above_limit():
     issues = validate_cell(rule, "ABCDEF")
 
     assert len(issues) == 1
-    assert "máximo permitido: 5" in issues[0].message
+    assert "longitud máxima permitida de 5" in issues[0].message
 
 
 # ============================================================
@@ -479,6 +482,24 @@ def test_exact_length_rejects_different_length(value):
 
     assert len(issues) == 1
     assert "exactamente 4" in issues[0].message
+
+
+def test_max_length_message_includes_allowed_codes_without_error_prefix():
+    rule = make_rule(
+        max_length=1,
+        allowed_values=[
+            AllowedValue(code="1", label="Soltero"),
+            AllowedValue(code="2", label="Casado"),
+        ],
+    )
+
+    issues = validate_cell(rule, "Soltera")
+
+    length_issue = next(
+        issue for issue in issues if "longitud máxima" in issue.message
+    )
+    assert not length_issue.message.startswith("ERROR:")
+    assert "Los códigos posibles son: 1, 2." in length_issue.message
 
 
 # ============================================================
@@ -625,7 +646,7 @@ def test_invalid_type_and_invalid_length_generate_two_issues():
     messages = [issue.message.lower() for issue in issues]
 
     assert any("entero válido" in message for message in messages)
-    assert any("máximo permitido" in message for message in messages)
+    assert any("longitud máxima permitida" in message for message in messages)
 
 
 def test_valid_value_satisfies_type_and_allowed_values():
@@ -1130,3 +1151,85 @@ def test_excluded_values_do_not_change_empty_value_behavior(value):
         "obligatorio" in issue.message.lower()
         for issue in issues
     )
+
+from validators.row_validator import validate_business_rule
+
+
+def test_numeric_less_than_column_accepts_valid_values():
+
+    issues = validate_business_rule(
+        kind="numeric_less_than_column",
+        params={
+            "other_column": "M2_AREA_TOTAL_CONSTRUIDA",
+        },
+        value=80,
+        row_values={
+            "M2_AREA_TOTAL_CONSTRUIDA": 100,
+        },
+    )
+
+    assert issues == []
+
+
+def test_numeric_less_than_column_rejects_equal_values():
+
+    issues = validate_business_rule(
+        kind="numeric_less_than_column",
+        params={
+            "other_column": "M2_AREA_TOTAL_CONSTRUIDA",
+        },
+        value=100,
+        row_values={
+            "M2_AREA_TOTAL_CONSTRUIDA": 100,
+        },
+    )
+
+    assert len(issues) == 1
+
+
+def test_numeric_less_than_column_rejects_greater_values():
+
+    issues = validate_business_rule(
+        kind="numeric_less_than_column",
+        params={
+            "other_column": "M2_AREA_TOTAL_CONSTRUIDA",
+        },
+        value=120,
+        row_values={
+            "M2_AREA_TOTAL_CONSTRUIDA": 100,
+        },
+    )
+
+    assert len(issues) == 1
+
+
+def test_numeric_less_than_column_accepts_decimal_values():
+
+    issues = validate_business_rule(
+        kind="numeric_less_than_column",
+        params={
+            "other_column": "M2_AREA_TOTAL_CONSTRUIDA",
+        },
+        value=80.5,
+        row_values={
+            "M2_AREA_TOTAL_CONSTRUIDA": 100.5,
+        },
+    )
+
+    assert issues == []
+
+
+def test_numeric_less_than_column_skips_blank_values():
+
+    issues = validate_business_rule(
+        kind="numeric_less_than_column",
+        params={
+            "other_column": "M2_AREA_TOTAL_CONSTRUIDA",
+        },
+        value=None,
+        row_values={
+            "M2_AREA_TOTAL_CONSTRUIDA": 100,
+        },
+    )
+
+    assert issues == []

@@ -1,0 +1,12 @@
+
+main_sheet: RECURSO_HISTORICO
+
+sheets:
+  - RECURSO_HISTORICO
+
+record_key:
+  - AÑO
+  - SEMESTRE
+  - CODIGO_UNIDAD_ORGANIZACIONAL
+
+template_code: 110

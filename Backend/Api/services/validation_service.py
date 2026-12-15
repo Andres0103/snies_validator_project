@@ -16,6 +16,14 @@ from excel.post_hoc_marker import mark_workbook
 from reports.post_hoc_report import build_post_hoc_report
 from rules.template_profiles import detect_templates
 
+from api.services.validation_processing_service import (
+    build_context_from_processed_files,
+)
+
+from quality_data.services.quality_validation_factory import (
+    build_quality_validation_service,
+)
+
 logger = logging.getLogger(__name__)
 
 
@@ -400,6 +408,35 @@ def serialize_issue(issue):
     }
 
 
+# ===========================================================
+# La función conserva los campos que ya utiliza el frontend
+# (hoja, fila, columna, valor, mensaje, severidad) y agrega
+# información para identificar la regla que generó el hallazgo.
+# ============================================================
+
+
+def serialize_quality_issue(issue):
+    """Convierte un QualityIssue al formato de errores de la API."""
+
+    return {
+        "nombre_archivo": issue.filename,
+        "hoja": issue.sheet_name,
+        "fila": issue.row_number,
+        "columna": ", ".join(issue.fields) if issue.fields else "",
+        "valor": json.dumps(
+            issue.values,
+            ensure_ascii=False,
+            default=str,
+        ),
+        "mensaje": issue.message,
+        "severidad": issue.severity,
+        "regla_id": issue.rule_id,
+        "regla_nombre": issue.rule_name,
+        "campos": issue.fields,
+        "valores": issue.values,
+    }
+
+
 # ==========================================================
 # RESUMEN DE RESULTADOS POR ARCHIVO
 # ==========================================================
@@ -622,6 +659,81 @@ def process_validation_sync(validation_id: str):
     )
 
     # ----------------------------------------------
+    # Construir contexto consolidado de la carga
+    # ----------------------------------------------
+
+    load_context = build_context_from_processed_files(
+        validation_id=validation_id,
+        original_files=files,
+        file_summaries=file_summaries,
+    )
+
+    # ----------------------------------------------
+    # Ejecutar motor de calidad de datos
+    # ----------------------------------------------
+
+    # ----------------------------------------------
+    # Ejecutar motor de calidad de datos
+    # ----------------------------------------------
+
+    quality_warning = None
+    quality_issues = []
+
+    try:
+        quality_service = build_quality_validation_service()
+
+        quality_issues = quality_service.validate(load_context)
+
+        summaries_by_filename = {
+            summary["nombre_archivo"]: summary for summary in file_summaries
+        }
+
+        # Incorporar cada hallazgo una sola vez.
+        for issue in quality_issues:
+            all_issues.append(serialize_quality_issue(issue))
+
+            file_summary = summaries_by_filename.get(issue.filename)
+
+            if file_summary is None:
+                logger.warning(
+                    "No se encontró resumen para el archivo del "
+                    "hallazgo de calidad: %s",
+                    issue.filename,
+                )
+                continue
+
+            if issue.severity.upper() == "ERROR":
+                file_summary["total_errores"] += 1
+
+            elif issue.severity.upper() == "WARNING":
+                file_summary["total_advertencias"] += 1
+
+        logger.info(
+            "[SNIES] Motor de calidad finalizado. " "Validación: %s | Hallazgos: %s",
+            validation_id,
+            len(quality_issues),
+        )
+
+    except Exception:
+        logger.exception(
+            "[SNIES] Falló la ejecución del motor de calidad. " "Validación: %s",
+            validation_id,
+        )
+
+        quality_warning = (
+            "Las validaciones tradicionales finalizaron, pero no fue "
+            "posible completar las validaciones de calidad académica. "
+            "Verifica la conexión con Oracle y los registros del servidor."
+        )
+
+    logger.info(
+        "[SNIES] Contexto construido. " "Validación: %s | Archivos: %s | Registros: %s",
+        validation_id,
+        load_context.total_files,
+        load_context.total_records,
+    )
+
+    # ----------------------------------------------
     # Generar reporte consolidado (opcional)
     # ----------------------------------------------
 
@@ -697,7 +809,7 @@ def process_validation_sync(validation_id: str):
 
         final_state = "FALLIDO"
 
-    elif total_failed:
+    elif total_failed or quality_warning:
 
         final_state = "COMPLETADO_PARCIAL"
 
@@ -735,6 +847,12 @@ def process_validation_sync(validation_id: str):
             ),
             # Lista de plantillas identificadas en la operación.
             "plantillas": detected_templates,
+            "advertencia_calidad": quality_warning,
+            "mensaje": (
+                "Validación finalizada con validaciones de calidad pendientes."
+                if quality_warning
+                else "Validación finalizada."
+            ),
         }
     )
 
@@ -847,7 +965,6 @@ def get_validation(validation_id: str):
     return read_json(directory / "metadata.json")
 
 
-
 EXTENSION_TEMPLATES = {
     "ACTIVIDAD_CULTURAL",
     "CONSULTORIA",
@@ -919,7 +1036,6 @@ def list_validations(modulo=None):
         key=lambda item: item["creado_en"],
         reverse=True,
     )
-
 
 
 # ==========================================================

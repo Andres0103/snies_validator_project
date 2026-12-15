@@ -1,0 +1,242 @@
+
+sheets:
+  RECURSO_HISTORICO:
+    AÑO:
+      datatype: integer
+      required: true
+      exact_length: 4
+      description: Año del periodo reportado.
+
+    SEMESTRE:
+      datatype: integer
+      required: true
+      allowed_values: [-1, -2]
+      description: Semestre del periodo reportado.
+
+    CODIGO_UNIDAD_ORGANIZACIONAL:
+      datatype: alphanumeric
+      required: true
+      max_length: 28
+
+    CANT_PERSONAL_AUXILIAR:
+      datatype: integer
+      required: true
+      max_length: 6
+    CANT_PERSONAL_TECNICO:
+      datatype: integer
+      required: true
+      max_length: 6
+    CANT_PERSONAL_PROFESIONAL:
+      datatype: integer
+      required: true
+      max_length: 6
+    CANT_PERSONAL_DIRECTIVO:
+      datatype: integer
+      required: true
+      max_length: 6
+
+    NUM_PROGRAMAS_EXTENSION:
+      datatype: integer
+      max_length: 6
+    PROGR_EXTENSION_FINANC_EXTERN:
+      datatype: integer
+      max_length: 6
+    PROGR_EXTENSION_FINANCIADO_IES:
+      datatype: integer
+      max_length: 6
+    ANCHO_BANDA_INTERNET:
+      datatype: integer
+      max_length: 6
+    NUM_PUNTOS_DE_RED:
+      datatype: integer
+      max_length: 6
+
+    TIENE_RED_INALAMBRICA:
+      datatype: alphanumeric
+      required: true
+      max_length: 1
+      allowed_values: [S, N]
+
+    PCTJ_CUBRIM_RED_INALAMBRICA:
+      datatype: decimal
+      max_length: 6
+
+    NUM_COMPUTADORES_ESTUDIANTES:
+      datatype: integer
+      max_length: 6
+    NUM_COMPUTADORES_PROFESORES:
+      datatype: integer
+      max_length: 6
+    NUM_COMPUTADORES_PERS_ADMINIST:
+      datatype: integer
+      max_length: 6
+
+    ID_NODO_RENATA:
+      datatype: integer
+      max_length: 2
+      allowed_values: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+    EQUIPOS_ROBUSTOS:
+      datatype: alphanumeric
+      max_length: 250
+    SISTEMA_INF_PROYECTOS_INVESTIG:
+      datatype: alphanumeric
+      max_length: 100
+    SISTEMA_INF_FINANCIERO:
+      datatype: alphanumeric
+      max_length: 100
+    SISTEMA_INF_ACADEMICO:
+      datatype: alphanumeric
+      max_length: 100
+    SISTEMA_INF_RECURSOS_HUMANOS:
+      datatype: alphanumeric
+      max_length: 100
+    SISTEMA_INF_PARA_EXTENSION:
+      datatype: alphanumeric
+      max_length: 100
+    SISTEMA_INF_PARA_BIENESTAR:
+      datatype: alphanumeric
+      max_length: 100
+
+    NUM_BIBLIOTECAS:
+      datatype: integer
+      max_length: 6
+    NUM_VOLUMENES_PROPIOS:
+      datatype: integer
+      max_length: 6
+    NUM_TITULOS_PUBLIC_PERIODICAS:
+      datatype: integer
+      max_length: 6
+    NUM_BASE_DATOS_ESPECIALIZADAS:
+      datatype: integer
+      max_length: 6
+
+    M2_AREA_TOTAL_CONSTRUIDA:
+      datatype: decimal
+      max_length: 6
+    M2_AREA_UTIL:
+      datatype: decimal
+      max_length: 6
+    M2_AREA_DEPORTIVA:
+      datatype: decimal
+      max_length: 6
+    M2_AREA_AULAS:
+      datatype: decimal
+      max_length: 6
+    M2_AREA_LABORATORIOS:
+      datatype: decimal
+      max_length: 6
+
+    NUM_AULAS_DE_CLASE:
+      datatype: integer
+      max_length: 6
+    NUM_ASIENTOS_POR_AULA:
+      datatype: integer
+      max_length: 6
+    NUM_AULAS_COMPUTO:
+      datatype: integer
+      max_length: 6
+    NUM_AUDITORIOS:
+      datatype: integer
+      max_length: 6
+    NUM_LABORATORIOS:
+      datatype: integer
+      max_length: 6
+    NUM_AULAS_ESPECIALIZADAS:
+      datatype: integer
+      max_length: 6
+    NUM_PUESTOS_DISPONIBLES_AULAS:
+      datatype: integer
+      max_length: 6
+    NUM_PUESTOS_DISPONIBLES_LAB:
+      datatype: integer
+      max_length: 6
+
+    NUM_CONTENIDOS_VIRTUALES:
+      datatype: integer
+      max_length: 6
+
+    PLATAFORMA_VIRTUAL_WEBCT:
+      datatype: alphanumeric
+      required: true
+      max_length: 1
+      allowed_values: [S, N]
+    PLATAFORMA_VIRTUAL_MOODLE:
+      datatype: alphanumeric
+      required: true
+      max_length: 1
+      allowed_values: [S, N]
+    PLATAFORMA_VIRTUAL_BLACKBOARD:
+      datatype: alphanumeric
+      required: true
+      max_length: 1
+      allowed_values: [S, N]
+    PLATAF_VIRTUAL_DESARR_PROPIOS:
+      datatype: alphanumeric
+      required: true
+      max_length: 1
+      allowed_values: [S, N]
+    OTRA_PLATAFORMA_VIRTUAL:
+      datatype: alphanumeric
+      required: true
+      max_length: 1
+      allowed_values: [S, N]
+
+    TIENE_INTRANET:
+      datatype: alphanumeric
+      required: true
+      max_length: 1
+      allowed_values: [S, N]
+
+    NUM_COMP_ACCESO_A_INTRANET:
+      datatype: integer
+      max_length: 6
+
+    TIENE_BANCO_CONTENIDOS_DIGITAL:
+      datatype: alphanumeric
+      required: true
+      max_length: 1
+      allowed_values: [S, N]
+
+    NUM_CURSO_VIRTUAL_PARA_ESTUD:
+      datatype: integer
+      max_length: 6
+    NUM_CURSO_VIRTUAL_PARA_PROF:
+      datatype: integer
+      max_length: 6
+    NUM_PROG_PARA_DOC_COMPET_TICS:
+      datatype: integer
+      max_length: 6
+
+    TIENE_PLAN_ESTRETAGIC_USO_TICS:
+      datatype: integer
+      required: true
+      allowed_values: [1, 2, 3]
+
+    TIENE_ALIANZA_OTRAS_BIBLIOTECA:
+      datatype: alphanumeric
+      required: true
+      max_length: 1
+      allowed_values: [S, N]
+
+    TIENE_BIBLIOTECA_DIGITAL:
+      datatype: alphanumeric
+      required: true
+      max_length: 2
+      allowed_values: [S, N]
+
+    NUM_REFERENCIAS_ELECTRONICAS:
+      datatype: integer
+      max_length: 10
+    NUM_LIBROS_ELECTRONICOS:
+      datatype: integer
+      max_length: 10
+    NUM_TITULOS_ADQUIRIDOS:
+      datatype: integer
+      max_length: 10
+    NUM_VOLUMENES_ADQUIRIDOS:
+      datatype: integer
+      max_length: 10
+    NUM_TITULOS_PROPIOS:
+      datatype: integer
+      max_length: 10

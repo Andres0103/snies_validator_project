@@ -1,0 +1,99 @@
+# Reglas de PARTICIPANTE
+# Fuente principal: Manual MEN V8.12, sección 2.1.
+# Complemento: Manual conceptual SNIES 2.11.
+
+sheets:
+  PARTICIPANTE:
+
+    ID_TIPO_DOCUMENTO:
+      datatype: alphanumeric
+      required: true
+      exact_length: 2
+      allowed_values: [CC, DE, CE, TI, PS, PT]
+
+    NUM_DOCUMENTO:
+      datatype: alphanumeric
+      required: true
+      max_length: 30
+
+    FECHA_EXPEDICION:
+      datatype: date
+      required: false
+      date_formats:
+        - "%d/%m/%Y"
+        - "%d-%m-%Y"
+        - "%Y-%m-%d"
+
+    PRIMER_NOMBRE:
+      datatype: alphabetic
+      required: true
+      min_length: 2
+      max_length: 50
+
+    SEGUNDO_NOMBRE:
+      datatype: alphabetic
+      required: false
+      min_length: 2
+      max_length: 150
+
+    PRIMER_APELLIDO:
+      datatype: alphabetic
+      required: true
+      min_length: 2
+      max_length: 50
+
+    SEGUNDO_APELLIDO:
+      datatype: alphabetic
+      required: false
+      min_length: 2
+      max_length: 50
+
+    ID_SEXO_BIOLOGICO:
+      datatype: integer
+      required: true
+      exact_length: 1
+      allowed_values: [1, 2, 3, 4]
+
+    ID_ESTADO_CIVIL:
+      datatype: integer
+      required: true
+      exact_length: 1
+      allowed_values: [1, 2, 3, 4, 5, 6, 8]
+
+    FECHA_NACIMIENTO:
+      datatype: date
+      required: true
+      date_formats:
+        - "%d/%m/%Y"
+        - "%d-%m-%Y"
+        - "%Y-%m-%d"
+
+    ID_PAIS:
+      datatype: integer
+      required: false
+      exact_length: 3
+
+    ID_MUNICIPIO:
+      datatype: alphanumeric
+      required: false
+      exact_length: 5
+
+    TELEFONO_CONTACTO:
+      datatype: integer
+      required: false
+      max_length: 15
+
+    EMAIL_PERSONAL:
+      datatype: alphanumeric
+      required: false
+      max_length: 200
+
+    EMAIL_INSTITUCIONAL:
+      datatype: alphanumeric
+      required: false
+      max_length: 200
+
+    DIRECCION_INSTITUCIONAL:
+      datatype: alphanumeric
+      required: false
+      max_length: 200

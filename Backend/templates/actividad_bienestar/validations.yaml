@@ -1,0 +1,30 @@
+
+sheets:
+
+  ACTIVIDAD_BIENESTAR:
+
+    FECHA_INICIO:
+      date_within_past_years: 80
+
+    VLR_FINANCIACION_NACIONAL:
+      min_value: 0
+
+    VLR_FINANCIACION_INTERNACIONAL:
+      min_value: 0
+
+    ID_PAIS_FINANCIADOR:
+      catalog: paises
+      excluded_values:
+        - '170'
+
+
+  ACT_BIENESTAR_BENEFICIARIOS:
+
+    CANTIDAD_BENEFICIARIOS:
+      min_value: 0
+
+
+  ACT_BIENESTAR_REC_HUMANO:
+
+    DEDICACION:
+      min_value: 0

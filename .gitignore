@@ -88,3 +88,8 @@ __pycache__/
 .pytest_cache/
 .coverage
 htmlcov/
+
+# Variables de entorno y credenciales
+.env
+.env.*
+!.env.example

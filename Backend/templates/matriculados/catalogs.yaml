@@ -1,0 +1,8 @@
+
+# Catálogos específicos de MATRICULADOS.
+# Los valores documentales y de estrato se encuentran
+# definidos directamente en rules.yaml.
+# Los catálogos geográficos se incorporarán cuando
+# dispongamos de las tablas oficiales correspondientes.
+
+catalogs: {}

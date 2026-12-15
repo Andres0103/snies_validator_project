@@ -18,6 +18,7 @@ export interface ValidationFileSummary {
   archivo_marcado: string | null;
   total_errores: number;
   total_advertencias: number;
+  hojas?: string[];
 }
 
 export interface ValidationResponse {

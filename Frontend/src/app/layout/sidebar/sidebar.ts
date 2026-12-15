@@ -19,6 +19,7 @@ import {
 export class Sidebar {
 
   extensionExpanded = false;
+  resourcesExpanded = false;
   sniesExpanded = false;
 
   constructor(private router: Router) {
@@ -27,6 +28,10 @@ export class Sidebar {
 
   toggleExtension(): void {
     this.extensionExpanded = !this.extensionExpanded;
+  }
+
+  toggleResources(): void {
+    this.resourcesExpanded = !this.resourcesExpanded;
   }
 
   toggleSnies(): void {
@@ -38,6 +43,10 @@ export class Sidebar {
 
     if (currentUrl.startsWith('/extension')) {
       this.extensionExpanded = true;
+    }
+
+    if (currentUrl.startsWith('/resources')) {
+      this.resourcesExpanded = true;
     }
 
     if (currentUrl.startsWith('/snies')) {

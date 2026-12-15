@@ -1,0 +1,92 @@
+
+sheets:
+  RECURSO_HISTORICO:
+    CANT_PERSONAL_AUXILIAR:
+      min_value: 0
+    CANT_PERSONAL_TECNICO:
+      min_value: 0
+    CANT_PERSONAL_PROFESIONAL:
+      min_value: 0
+    CANT_PERSONAL_DIRECTIVO:
+      min_value: 0
+
+    NUM_PROGRAMAS_EXTENSION:
+      min_value: 0
+    PROGR_EXTENSION_FINANC_EXTERN:
+      min_value: 0
+    PROGR_EXTENSION_FINANCIADO_IES:
+      min_value: 0
+    ANCHO_BANDA_INTERNET:
+      min_value: 0
+    NUM_PUNTOS_DE_RED:
+      min_value: 0
+
+    PCTJ_CUBRIM_RED_INALAMBRICA:
+      min_value: 0
+      max_value: 100
+
+    NUM_COMPUTADORES_ESTUDIANTES:
+      min_value: 0
+    NUM_COMPUTADORES_PROFESORES:
+      min_value: 0
+    NUM_COMPUTADORES_PERS_ADMINIST:
+      min_value: 0
+
+    NUM_BIBLIOTECAS:
+      min_value: 0
+    NUM_VOLUMENES_PROPIOS:
+      min_value: 0
+    NUM_TITULOS_PUBLIC_PERIODICAS:
+      min_value: 0
+    NUM_BASE_DATOS_ESPECIALIZADAS:
+      min_value: 0
+
+    M2_AREA_TOTAL_CONSTRUIDA:
+      min_value: 0
+    M2_AREA_UTIL:
+      min_value: 0
+    M2_AREA_DEPORTIVA:
+      min_value: 0
+    M2_AREA_AULAS:
+      min_value: 0
+    M2_AREA_LABORATORIOS:
+      min_value: 0
+
+    NUM_AULAS_DE_CLASE:
+      min_value: 0
+    NUM_ASIENTOS_POR_AULA:
+      min_value: 0
+    NUM_AULAS_COMPUTO:
+      min_value: 0
+    NUM_AUDITORIOS:
+      min_value: 0
+    NUM_LABORATORIOS:
+      min_value: 0
+    NUM_AULAS_ESPECIALIZADAS:
+      min_value: 0
+    NUM_PUESTOS_DISPONIBLES_AULAS:
+      min_value: 0
+    NUM_PUESTOS_DISPONIBLES_LAB:
+      min_value: 0
+
+    NUM_CONTENIDOS_VIRTUALES:
+      min_value: 0
+    NUM_COMP_ACCESO_A_INTRANET:
+      min_value: 0
+    NUM_CURSO_VIRTUAL_PARA_ESTUD:
+      min_value: 0
+    NUM_CURSO_VIRTUAL_PARA_PROF:
+      min_value: 0
+    NUM_PROG_PARA_DOC_COMPET_TICS:
+      min_value: 0
+
+    NUM_REFERENCIAS_ELECTRONICAS:
+      min_value: 0
+    NUM_LIBROS_ELECTRONICOS:
+      min_value: 0
+    NUM_TITULOS_ADQUIRIDOS:
+      min_value: 0
+    NUM_VOLUMENES_ADQUIRIDOS:
+      min_value: 0
+    NUM_TITULOS_PROPIOS:
+      min_value: 0

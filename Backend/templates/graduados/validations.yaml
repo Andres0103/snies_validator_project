@@ -1,0 +1,16 @@
+sheets:
+  GRADUADO:
+
+    NUM_DOCUMENTO:
+      pattern: "^\\S+$"
+
+    EMAIL_PERSONAL:
+      pattern: "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"
+
+    TELEFONO_CONTACTO:
+      min_length: 7
+      max_length: 15
+      min_value: 0
+
+    FECHA_GRADO:
+      date_within_reported_period: true

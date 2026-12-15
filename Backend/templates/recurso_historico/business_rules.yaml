@@ -1,0 +1,36 @@
+
+M2_AREA_UTIL:
+  kind: numeric_less_than_column
+  other_column: M2_AREA_TOTAL_CONSTRUIDA
+  message: >
+    El área útil debe ser menor que el área total construida.
+
+M2_AREA_AULAS:
+  kind: numeric_less_than_column
+  other_column: M2_AREA_UTIL
+  message: >
+    El área de aulas debe ser menor que el área útil.
+
+M2_AREA_LABORATORIOS:
+  kind: numeric_less_than_column
+  other_column: M2_AREA_UTIL
+  message: >
+    El área de laboratorios debe ser menor que el área útil.
+
+
+sheet_scoped_rules:
+  RECURSO_HISTORICO:
+    M2_AREA_UTIL:
+      kind: numeric_less_than_column
+      other_column: M2_AREA_TOTAL_CONSTRUIDA
+      message: El área útil debe ser menor que el área total construida.
+
+    M2_AREA_AULAS:
+      kind: numeric_less_than_column
+      other_column: M2_AREA_UTIL
+      message: El área de aulas debe ser menor que el área útil.
+
+    M2_AREA_LABORATORIOS:
+      kind: numeric_less_than_column
+      other_column: M2_AREA_UTIL
+      message: El área de laboratorios debe ser menor que el área útil.

@@ -1,0 +1,33 @@
+# Validaciones adicionales de PARTICIPANTE.
+# Las expresiones regulares se evalúan mediante fullmatch.
+
+sheets:
+  PARTICIPANTE:
+
+    NUM_DOCUMENTO:
+      pattern: "^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9]+$"
+
+    PRIMER_NOMBRE:
+      pattern: "^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,50}$"
+
+    SEGUNDO_NOMBRE:
+      pattern: "^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,150}$"
+
+    PRIMER_APELLIDO:
+      pattern: "^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]{2,50}$"
+
+    SEGUNDO_APELLIDO:
+      pattern: "^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]{2,50}$"
+
+    ID_MUNICIPIO:
+      pattern: "^[0-9]{5}$"
+
+    TELEFONO_CONTACTO:
+      min_value: 0
+      min_length: 7
+
+    EMAIL_PERSONAL:
+      pattern: "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+
+    EMAIL_INSTITUCIONAL:
+      pattern: "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"

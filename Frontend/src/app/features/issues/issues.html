@@ -289,6 +289,29 @@
 
               </div>
 
+              <!-- HOJA -->
+              <div class="issue-filter-field">
+
+                <label for="issueSheet">Hoja</label>
+
+                <select
+                  id="issueSheet"
+                  class="form-select"
+                  [(ngModel)]="issueSheet"
+                  (ngModelChange)="resetPagination()"
+                >
+                  <option value="">Todas las hojas</option>
+
+                  @for (sheet of issueSheets; track sheet) {
+                    <option [value]="sheet">
+                      {{ sheet }}
+                    </option>
+                  }
+
+                </select>
+
+              </div>
+
               <!-- COLUMNA -->
               <div class="issue-filter-field">
 
@@ -321,6 +344,7 @@
                   !issueSearch.trim() &&
                   issueSeverity === 'all' &&
                   !issueFile &&
+                  !issueSheet &&
                   !issueColumn
                 "
               >

@@ -1,6 +1,7 @@
+
 /* =========================================
    CONTENEDOR PRINCIPAL
-   ========================================= */
+========================================= */
 
 :host {
   display: block;
@@ -20,27 +21,33 @@
   height: 100%;
   min-height: 0;
 
-  padding: 28px 15px 18px;
+  padding: 25px 13px 16px;
 
   color: #ffffff;
-  background: linear-gradient(180deg, #105437 0%, #0d4931 100%);
+  background:
+    radial-gradient(
+      circle at 0% 0%,
+      rgba(255, 255, 255, 0.055),
+      transparent 35%
+    ),
+    linear-gradient(180deg, #105437 0%, #0d4931 100%);
 
   overflow-x: hidden;
   overflow-y: auto;
 }
 
 /* =========================================
-   IDENTIDAD DE NEBULA
-   ========================================= */
+   IDENTIDAD NEBULA
+========================================= */
 
 .sidebar-brand {
   display: flex;
   align-items: center;
-  gap: 13px;
+  gap: 12px;
 
   min-height: 54px;
   padding: 0 7px;
-  margin-bottom: 39px;
+  margin-bottom: 29px;
 }
 
 .brand-icon {
@@ -56,7 +63,6 @@
   background: #ffffff;
 
   border-radius: 13px;
-
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
 }
 
@@ -70,13 +76,11 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-
   min-width: 0;
 }
 
 .brand-info h2 {
   margin: 0;
-
   color: #ffffff;
 
   font-size: 21px;
@@ -90,13 +94,12 @@
 
   font-size: 10px;
   font-weight: 400;
-  letter-spacing: 0.1px;
   white-space: nowrap;
 }
 
 /* =========================================
    SECCIÓN DE NAVEGACIÓN
-   ========================================= */
+========================================= */
 
 .sidebar-section {
   display: flex;
@@ -107,9 +110,8 @@
 
 .section-title {
   display: block;
-
   padding: 0 10px;
-  margin-bottom: 13px;
+  margin-bottom: 12px;
 
   color: #b8d7c6;
 
@@ -118,15 +120,15 @@
   letter-spacing: 1.2px;
 }
 
-/* =========================================
-   NAVEGACIÓN GENERAL
-   ========================================= */
-
 .navigation {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 5px;
 }
+
+/* =========================================
+   ENLACES GENERALES
+========================================= */
 
 .nav-item {
   position: relative;
@@ -136,13 +138,13 @@
   gap: 12px;
 
   width: 100%;
-  min-height: 45px;
-  padding: 0 12px;
+  min-height: 42px;
+  padding: 7px 11px;
 
-  color: rgba(255, 255, 255, 0.82);
+  color: rgba(255, 255, 255, 0.84);
   text-decoration: none;
 
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 450;
   line-height: 1.4;
 
@@ -152,7 +154,8 @@
   transition:
     background-color 0.2s ease,
     color 0.2s ease,
-    border-color 0.2s ease;
+    border-color 0.2s ease,
+    transform 0.2s ease;
 }
 
 .nav-item i {
@@ -177,19 +180,17 @@
 
 .nav-item.active {
   color: #ffffff;
-
-  background: rgba(255, 255, 255, 0.16);
-  border-color: rgba(255, 255, 255, 0.1);
-
-  font-weight: 600;
+  background: rgba(255, 255, 255, 0.17);
+  border-color: rgba(255, 255, 255, 0.12);
+  font-weight: 650;
 }
 
 .nav-item.active::before {
   content: '';
 
   position: absolute;
-  top: 9px;
-  bottom: 9px;
+  top: 8px;
+  bottom: 8px;
   left: -1px;
 
   width: 3px;
@@ -204,18 +205,30 @@
 }
 
 /* =========================================
-   AGRUPACIÓN DE MÓDULOS
-   ========================================= */
+   TARJETAS DE MÓDULOS
+========================================= */
 
 .module-group {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
 
-  margin-top: 23px;
-  padding-top: 15px;
+  margin-top: 9px;
+  padding: 9px 7px;
 
-  border-top: 1px solid rgba(255, 255, 255, 0.13);
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 11px;
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.module-group:hover {
+  background: rgba(255, 255, 255, 0.065);
+  border-color: rgba(255, 255, 255, 0.16);
 }
 
 .module-heading {
@@ -224,25 +237,29 @@
   gap: 10px;
 
   width: 100%;
-  min-height: 39px;
-  padding: 0 6px 7px;
+  min-height: 42px;
+  padding: 2px 4px;
 
   color: inherit;
   background: transparent;
   border: none;
+  border-radius: 8px;
+
   text-align: left;
   font-family: inherit;
+
   cursor: pointer;
+
+  transition: background-color 0.2s ease;
 }
 
-.module-heading:hover .module-title {
-  color: #b8e2c9;
+.module-heading:hover {
+  background: rgba(255, 255, 255, 0.055);
 }
 
 .module-heading:focus-visible {
   outline: 2px solid #b8e2c9;
   outline-offset: 2px;
-  border-radius: 6px;
 }
 
 .module-icon {
@@ -250,24 +267,37 @@
   align-items: center;
   justify-content: center;
 
-  width: 31px;
-  height: 31px;
+  width: 35px;
+  height: 35px;
   flex-shrink: 0;
 
-  color: #d4e9dc;
-  background: rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
 
-  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
 }
 
-.module-icon i {
-  font-size: 16px;
+.module-icon-extension {
+  color: #f2d99e;
+  background: rgba(217, 182, 109, 0.19);
+}
+
+.module-icon-resources {
+  color: #a9d5c0;
+  background: rgba(169, 213, 192, 0.19);
+}
+
+.module-icon-snies {
+  color: #a6cde3;
+  background: rgba(156, 198, 221, 0.19);
 }
 
 .module-heading-info {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  flex: 1;
+  gap: 4px;
 
   min-width: 0;
 }
@@ -276,32 +306,37 @@
   color: #ffffff;
 
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.1px;
+  font-weight: 750;
+  letter-spacing: 0.05px;
   line-height: 1.3;
 }
 
 .module-subtitle {
-  color: #b8d7c6;
+  color: #c1ddce;
 
   font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 1px;
+  font-weight: 750;
+  letter-spacing: 1.1px;
+  line-height: 1.2;
 }
 
-.module-link {
-  margin-left: 4px;
-  width: calc(100% - 4px);
+.module-icon-extension + .module-heading-info .module-subtitle {
+  color: #f2d99e;
 }
 
-.module-heading-info {
-  flex: 1;
+.module-icon-resources + .module-heading-info .module-subtitle {
+  color: #a9d5c0;
+}
+
+.module-icon-snies + .module-heading-info .module-subtitle {
+  color: #a6cde3;
 }
 
 .module-chevron {
   margin-left: auto;
   color: rgba(255, 255, 255, 0.65);
   font-size: 12px;
+
   transition: transform 0.2s ease;
 }
 
@@ -309,11 +344,37 @@
   transform: rotate(180deg);
 }
 
+/* =========================================
+   ENLACES INTERNOS DEL MÓDULO
+========================================= */
+
 .module-links {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 3px;
+
+  padding: 3px 0 1px 4px;
+
   animation: module-expand 0.2s ease;
+}
+
+.module-link {
+  width: 100%;
+  min-height: 38px;
+  margin: 0;
+  padding: 6px 9px;
+
+  font-size: 11.5px;
+  border-radius: 8px;
+}
+
+.module-link i {
+  font-size: 16px;
+}
+
+.module-link.active {
+  background: rgba(255, 255, 255, 0.17);
+  border-color: rgba(255, 255, 255, 0.11);
 }
 
 @keyframes module-expand {
@@ -330,15 +391,15 @@
 
 /* =========================================
    PIE DEL MENÚ
-   ========================================= */
+========================================= */
 
 .sidebar-footer {
   display: flex;
   align-items: center;
   gap: 11px;
 
-  padding: 17px 9px 4px;
-  margin-top: 25px;
+  padding: 15px 9px 4px;
+  margin-top: 18px;
 
   border-top: 1px solid rgba(255, 255, 255, 0.13);
 }
@@ -350,7 +411,6 @@
 
   background: #91d5a9;
   border-radius: 50%;
-
   box-shadow: 0 0 8px rgba(145, 213, 169, 0.35);
 }
 
@@ -362,21 +422,18 @@
 
 .footer-title {
   color: rgba(255, 255, 255, 0.9);
-
   font-size: 11px;
   font-weight: 650;
 }
 
 .footer-subtitle {
   color: rgba(255, 255, 255, 0.58);
-
   font-size: 10px;
-  font-weight: 400;
 }
 
 /* =========================================
    SCROLL PERSONALIZADO
-   ========================================= */
+========================================= */
 
 .sidebar::-webkit-scrollbar {
   width: 4px;
@@ -393,7 +450,7 @@
 
 /* =========================================
    TABLET
-   ========================================= */
+========================================= */
 
 @media (max-width: 768px) {
   :host {
@@ -402,8 +459,8 @@
   }
 
   .sidebar {
-    padding-right: 12px;
-    padding-left: 12px;
+    padding-right: 11px;
+    padding-left: 11px;
   }
 
   .brand-info h2 {
@@ -415,11 +472,10 @@
   }
 
   .nav-item {
-    gap: 10px;
-    padding-right: 9px;
-    padding-left: 10px;
-
-    font-size: 12px;
+    gap: 9px;
+    padding-right: 8px;
+    padding-left: 9px;
+    font-size: 11.5px;
   }
 
   .module-title {
@@ -428,8 +484,8 @@
 }
 
 /* =========================================
-   MÓVIL
-   ========================================= */
+   MÓVIL / SIDEBAR COMPACTO
+========================================= */
 
 @media (max-width: 576px) {
   :host {
@@ -445,7 +501,7 @@
   .sidebar-brand {
     justify-content: center;
     padding: 0;
-    margin-bottom: 30px;
+    margin-bottom: 25px;
   }
 
   .brand-icon {
@@ -455,15 +511,8 @@
 
   .brand-info,
   .section-title,
-  .module-heading {
-    justify-content: center;
-    padding: 0;
-  }
-
   .module-heading-info,
-  .module-chevron {
-    display: none;
-  }
+  .module-chevron,
   .nav-item span,
   .sidebar-footer {
     display: none;
@@ -475,13 +524,29 @@
 
   .module-group {
     width: 100%;
-    margin-top: 10px;
-    padding-top: 8px;
+    align-items: center;
+
+    margin-top: 8px;
+    padding: 6px 2px;
+
+    background: transparent;
+    border-color: transparent;
+  }
+
+  .module-heading {
+    justify-content: center;
+    width: 100%;
+    padding: 0;
+  }
+
+  .module-links {
+    width: 100%;
+    padding: 3px 0;
   }
 
   .nav-item {
     justify-content: center;
-    margin-left: 0;
+    margin: 0;
     padding: 0;
   }
 
@@ -493,86 +558,3 @@
     left: -6px;
   }
 }
-
-.module-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  width: 31px;
-  height: 31px;
-  flex-shrink: 0;
-
-  border-radius: 8px;
-
-  font-size: 10px;
-  font-weight: 750;
-  letter-spacing: 0.3px;
-}
-
-.module-icon-extension {
-  color: #d4e9dc;
-  background: rgba(255, 255, 255, 0.14);
-}
-
-.module-icon-snies {
-  color: #d4e9dc;
-  background: rgba(255, 255, 255, 0.14);
-}
-
-
-/* ========================================
-   COMPACTAR ESPACIADO DEL SIDEBAR
-======================================== */
-
-/* Identidad */
-.sidebar-brand {
-  margin-bottom: 20px;
-}
-
-/* Sección principal */
-.sidebar-section {
-  margin-top: 0;
-}
-
-.section-title {
-  margin-bottom: 10px;
-}
-
-/* Navegación */
-.navigation {
-  gap: 5px;
-}
-
-/* Opciones generales */
-.nav-item {
-  min-height: 42px;
-  padding-top: 8px;
-  padding-bottom: 8px;
-}
-
-/* Grupos de módulos */
-.module-group {
-  margin-top: 8px;
-  padding-top: 10px;
-  padding-bottom: 8px;
-}
-
-/* Encabezados de los módulos */
-.module-heading {
-  min-height: 34px;
-  padding: 0 6px 4px;
-}
-
-/* Opciones desplegadas */
-.module-links {
-  gap: 2px;
-  margin-top: 4px;
-}
-
-.module-link {
-  min-height: 38px;
-  padding-top: 7px;
-  padding-bottom: 7px;
-}
-

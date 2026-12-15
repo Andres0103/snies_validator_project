@@ -1,0 +1,175 @@
+sheets:
+  ESTUDIANTE_PRIMER_CURSO:
+
+    AÑO:
+      datatype: integer
+      required: true
+      exact_length: 4
+
+    SEMESTRE:
+      datatype: integer
+      required: true
+      allowed_values: [-1, -2]
+
+    ID_TIPO_DOCUMENTO:
+      datatype: alphanumeric
+      required: true
+      exact_length: 2
+      allowed_values: [CC, DE, CE, TI, PS, PT]
+
+    NUM_DOCUMENTO:
+      datatype: alphanumeric
+      required: true
+      max_length: 30
+
+    PRO_CONSECUTIVO:
+      datatype: integer
+      required: true
+      exact_length: 6
+
+    ID_MUNICIPIO_PROGRAMA:
+      datatype: alphanumeric
+      required: true
+      exact_length: 5
+
+    ID_TIPO_VINCULACION:
+      datatype: integer
+      required: true
+      allowed_values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+
+    ID_GRUPO_ETNICO:
+      datatype: integer
+      required: true
+      allowed_values: [0, 1, 2, 3, 4]
+
+    ID_PUEBLO_INDIGENA:
+      datatype: integer
+      required: true
+      allowed_values:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        - 6
+        - 7
+        - 8
+        - 9
+        - 10
+        - 11
+        - 12
+        - 13
+        - 14
+        - 15
+        - 16
+        - 17
+        - 18
+        - 19
+        - 20
+        - 21
+        - 22
+        - 23
+        - 24
+        - 25
+        - 26
+        - 27
+        - 28
+        - 29
+        - 30
+        - 31
+        - 32
+        - 33
+        - 34
+        - 35
+        - 36
+        - 37
+        - 38
+        - 39
+        - 40
+        - 41
+        - 42
+        - 43
+        - 44
+        - 45
+        - 46
+        - 47
+        - 48
+        - 49
+        - 50
+        - 51
+        - 52
+        - 53
+        - 54
+        - 55
+        - 56
+        - 57
+        - 58
+        - 59
+        - 60
+        - 61
+        - 62
+        - 63
+        - 64
+        - 65
+        - 66
+        - 67
+        - 68
+        - 69
+        - 70
+        - 71
+        - 72
+        - 73
+        - 74
+        - 75
+        - 76
+        - 77
+        - 78
+        - 79
+        - 80
+        - 81
+        - 82
+        - 83
+        - 84
+        - 85
+        - 86
+        - 87
+        - 88
+        - 89
+
+    ID_COMUNIDAD_NEGRA:
+      datatype: integer
+      required: true
+      allowed_values: [0, 1, 2, 3, 4]
+
+    PERSONA_CON_DISCAPACIDAD:
+      datatype: integer
+      required: true
+      allowed_values: [0, 1, 2]
+
+    ID_TIPO_DISCAPACIDAD:
+      datatype: integer
+      required: true
+      allowed_values: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+    ID_CAPACIDAD_EXCEPCIONAL:
+      datatype: integer
+      required: true
+      allowed_values: [0, 1, 2]
+
+    COD_PRUEBA_SABER_11:
+      datatype: alphanumeric
+      required: false
+      max_length: 14
+
+    FECHA_PRUEBA_SABER_11:
+      datatype: alphanumeric
+      required: false
+
+    tipoacept:
+      datatype: alphanumeric
+      required: false
+
+    sede:
+      datatype: alphanumeric
+      required: false

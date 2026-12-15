@@ -1,0 +1,66 @@
+sheets:
+  GRADUADO:
+
+    AÑO:
+      datatype: integer
+      required: true
+      exact_length: 4
+
+    SEMESTRE:
+      datatype: integer
+      required: true
+      allowed_values: [-1, -2]
+
+    ID_TIPO_DOCUMENTO:
+      datatype: alphanumeric
+      required: true
+      exact_length: 2
+      allowed_values: [CC, DE, CE, TI, PS, PT]
+
+    NUM_DOCUMENTO:
+      datatype: alphanumeric
+      required: true
+      max_length: 30
+
+    PRO_CONSECUTIVO:
+      datatype: integer
+      required: true
+      exact_length: 6
+
+    ID_MUNICIPIO:
+      datatype: alphanumeric
+      required: true
+      exact_length: 5
+
+    EMAIL_PERSONAL:
+      datatype: alphanumeric
+      required: false
+      max_length: 200
+
+    TELEFONO_CONTACTO:
+      datatype: integer
+      required: false
+      max_length: 15
+
+    SNP_SABER_PRO:
+      datatype: alphanumeric
+      required: false
+      max_length: 50
+
+    FECHA_SNP_SABER_PRO:
+      datatype: date
+      required: false
+
+    NUM_ACTA_GRADO:
+      datatype: alphanumeric
+      required: true
+      max_length: 50
+
+    FECHA_GRADO:
+      datatype: date
+      required: true
+
+    NUM_FOLIO:
+      datatype: alphanumeric
+      required: true
+      max_length: 50

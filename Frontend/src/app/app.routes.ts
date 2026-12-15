@@ -9,6 +9,7 @@ export const routes: Routes = [
     path: '',
     component: MainLayout,
     children: [
+
       // INICIO
       {
         path: '',
@@ -90,6 +91,36 @@ export const routes: Routes = [
           headerTitle: 'Incidencias de Extensión',
           headerDescription:
             'Consulta los errores y advertencias de Extensión'
+        }
+      },
+
+      // RECURSOS INSTITUCIONALES - HISTORIAL
+      {
+        path: 'resources/history',
+        loadComponent: () =>
+          import('./features/history/history')
+            .then(m => m.History),
+        title: 'Historial de Recursos Institucionales | NEBULA',
+        data: {
+          modulo: 'resources',
+          headerTitle: 'Historial de Recursos Institucionales',
+          headerDescription:
+            'Consulta los procesos de validación de las plantillas de recursos institucionales'
+        }
+      },
+
+      // RECURSOS INSTITUCIONALES - INCIDENCIAS
+      {
+        path: 'resources/issues',
+        loadComponent: () =>
+          import('./features/issues/issues')
+            .then(m => m.Issues),
+        title: 'Incidencias de Recursos Institucionales | NEBULA',
+        data: {
+          modulo: 'resources',
+          headerTitle: 'Incidencias de Recursos Institucionales',
+          headerDescription:
+            'Consulta los errores y advertencias de las plantillas de recursos institucionales'
         }
       },
 

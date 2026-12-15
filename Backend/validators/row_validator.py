@@ -1,4 +1,3 @@
-
 """
 Validador de celdas y reglas de negocio.
 
@@ -28,10 +27,10 @@ from validators.blank_utils import is_blank
 
 import re
 
-
 # ============================================================
 # 2. ESTRUCTURA PARA REPORTAR ERRORES
 # ============================================================
+
 
 @dataclass
 class Issue:
@@ -44,8 +43,6 @@ class Issue:
 # ============================================================
 # 3. FUNCIONES AUXILIARES
 # ============================================================
-
-
 
 
 def _is_alphabetic_text(value: str) -> bool:
@@ -94,23 +91,23 @@ def _to_number(value: Any) -> Decimal | None:
     propias de la conversión a float.
     """
 
-    #evitamos convertir valores booleanos a números poruqe un bool no debe considerarse un número en este contexto  
+    # evitamos convertir valores booleanos a números poruqe un bool no debe considerarse un número en este contexto
     if isinstance(value, bool):
         return None
 
-    #validamos que el valor sea finito
+    # validamos que el valor sea finito
     if isinstance(value, Decimal):
-        if value.is_finite(): 
+        if value.is_finite():
             return value
         return None
 
-    #convertimos a Decimal desde int o float, evitando problemas de precisión
+    # convertimos a Decimal desde int o float, evitando problemas de precisión
     if isinstance(value, (int, float)):
         try:
             num = Decimal(str(value))
             if num.is_finite():
                 return num
-            
+
             return None
         except InvalidOperation:
             return None
@@ -121,11 +118,12 @@ def _to_number(value: Any) -> Decimal | None:
             if num.is_finite():
                 return num
             return None
-        
+
         except InvalidOperation:
             return None
 
     return None
+
 
 def _to_date(value: Any, formats: list[str]) -> datetime.date | None:
 
@@ -147,11 +145,7 @@ def _to_date(value: Any, formats: list[str]) -> datetime.date | None:
 
     # 5. Definir los formatos predeterminados.
     if not formats:
-        formats = [
-            "%Y-%m-%d",
-            "%d/%m/%Y",
-            "%d-%m-%Y"
-        ]
+        formats = ["%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y"]
 
     # 6. Intentar convertir utilizando cada formato.
     for formato in formats:
@@ -167,6 +161,7 @@ def _to_date(value: Any, formats: list[str]) -> datetime.date | None:
 
     # 7. Ningún formato consiguió convertir el valor.
     return None
+
 
 # ============================================================
 # 4. VALIDACIÓN GENERAL DE CELDAS
@@ -191,34 +186,22 @@ def validate_cell(
     if is_blank(value):
 
         if rule.required:
-            issues.append(
-                Issue(
-                    f"Campo obligatorio vacío ('{rule.column_name}')."
-                )
-            )
+            issues.append(Issue(f"Campo obligatorio vacío ('{rule.column_name}')."))
 
         elif conditional_applies is True:
             if rule.conditional_requirement:
-                condition_description = (
-                    rule.conditional_requirement.raw_text
-                )
+                condition_description = rule.conditional_requirement.raw_text
             else:
-                condition_description = (
-                    "se cumple la condición definida para el campo"
-                )
+                condition_description = "se cumple la condición definida para el campo"
 
             issues.append(
                 Issue(
-                    f"Campo obligatorio por condición: "
-                    f"{condition_description}.",
+                    f"Campo obligatorio por condición: " f"{condition_description}.",
                     severity="error",
                 )
             )
 
-        elif (
-            rule.conditional_requirement
-            and conditional_applies is None
-        ):
+        elif rule.conditional_requirement and conditional_applies is None:
             issues.append(
                 Issue(
                     f"Campo vacío; verificar si aplica: "
@@ -293,52 +276,29 @@ def validate_cell(
     # --------------------------------------------------------
 
     if rule.datatype == DataType.ALPHANUMERIC:
-
-        if not _is_descriptive_alphanumeric(text_value):
-            issues.append(
-                Issue(
-                    "El campo debe contener letras, números "
-                    "y signos de puntuación válidos."
-                )
-            )
+        pass
 
     elif rule.datatype == DataType.ALPHABETIC:
 
         if not _is_alphabetic_text(text_value):
-            issues.append(
-                Issue(
-                    "El campo debe contener únicamente letras."
-                )
-            )
+            issues.append(Issue("El campo debe contener únicamente letras."))
 
     elif rule.datatype == DataType.INTEGER:
 
         num = _to_number(value)
 
         if num is None or num != num.to_integral_value():
-            issues.append(
-                Issue(
-                    "El campo debe contener un número entero válido."
-                )
-            )
+            issues.append(Issue("El campo debe contener un número entero válido."))
 
     elif rule.datatype == DataType.DECIMAL:
 
         if _to_number(value) is None:
-            issues.append(
-                Issue(
-                    "El campo debe contener un valor numérico válido."
-                )
-            )
+            issues.append(Issue("El campo debe contener un valor numérico válido."))
 
     elif rule.datatype == DataType.DATE:
 
         if _to_date(value, rule.date_formats) is None:
-            fmt = (
-                rule.date_formats[0]
-                if rule.date_formats
-                else "DD-MM-AAAA"
-            )
+            fmt = rule.date_formats[0] if rule.date_formats else "DD-MM-AAAA"
 
             issues.append(
                 Issue(
@@ -351,25 +311,30 @@ def validate_cell(
     # 4.4. Validación de longitud máxima
     # --------------------------------------------------------
 
-    if (
-        rule.max_length is not None
-        and length_value > rule.max_length
-    ):
-        issues.append(
-            Issue(
-                f"La longitud es de {length_value} caracteres; "
-                f"máximo permitido: {rule.max_length}."
-            )
+    if rule.max_length is not None and length_value > rule.max_length:
+        message = (
+            f"El campo '{rule.column_name}' supera la longitud máxima "
+            f"permitida de {rule.max_length} caracteres.\n\n"
+            f"Verifique que esté ingresando el código correspondiente y no "
+            f"el nombre o la descripción del elemento."
         )
+
+        if rule.description:
+            message += f" {rule.description}"
+
+        if rule.allowed_values:
+            allowed_codes = ", ".join(
+                str(item.code).strip() for item in rule.allowed_values
+            )
+            message += f"\nLos códigos posibles son: {allowed_codes}."
+
+        issues.append(Issue(message))
 
     # --------------------------------------------------------
     # 4.5. Validación de longitud mínima
     # --------------------------------------------------------
 
-    if (
-        rule.min_length is not None
-        and length_value < rule.min_length
-    ):
+    if rule.min_length is not None and length_value < rule.min_length:
         issues.append(
             Issue(
                 f"La longitud es de {length_value} caracteres; "
@@ -381,52 +346,35 @@ def validate_cell(
     # 4.6. Validación de longitud exacta
     # --------------------------------------------------------
 
-    if (
-        rule.exact_length is not None
-        and length_value != rule.exact_length
-    ):
+    if rule.exact_length is not None and length_value != rule.exact_length:
         issues.append(
             Issue(
-                f"La longitud debe ser exactamente "
-                f"{rule.exact_length} caracteres."
+                f"La longitud debe ser exactamente " f"{rule.exact_length} caracteres."
             )
         )
 
     # --------------------------------------------------------
     # 4.7. Validación de valores permitidos
     # --------------------------------------------------------
-    
+
     if rule.column_name == "ID_TIPO_DOCUMENTO" and str(value).strip() == "TI":
         print("\n--- DEBUG ID_TIPO_DOCUMENTO ---")
         print("Valor recibido:", repr(value))
         print("Datatype:", rule.datatype)
         print("Allowed values:", rule.allowed_values)
-        print("Allowed codes:", [
-            item.code for item in rule.allowed_values
-        ])
-        print("Allowed displays:", [
-            item.display for item in rule.allowed_values
-        ])
+        print("Allowed codes:", [item.code for item in rule.allowed_values])
+        print("Allowed displays:", [item.display for item in rule.allowed_values])
         print("------------------------------\n")
 
     if rule.allowed_values:
 
         value_text = str(value).strip()
 
-        allowed_codes = {
-            str(item.code).strip()
-            for item in rule.allowed_values
-        }
+        allowed_codes = {str(item.code).strip() for item in rule.allowed_values}
 
-        allowed_displays = {
-            str(item.display).strip()
-            for item in rule.allowed_values
-        }
+        allowed_displays = {str(item.display).strip() for item in rule.allowed_values}
 
-        is_valid = (
-            value_text in allowed_codes
-            or value_text in allowed_displays
-        )
+        is_valid = value_text in allowed_codes or value_text in allowed_displays
 
         if not is_valid and rule.datatype in {
             DataType.INTEGER,
@@ -445,16 +393,11 @@ def validate_cell(
                         allowed_numeric_codes.add(numeric_code)
 
                 is_valid = (
-                    numeric_value is not None
-                    and numeric_value in allowed_numeric_codes
+                    numeric_value is not None and numeric_value in allowed_numeric_codes
                 )
 
         if not is_valid:
-            issues.append(
-                Issue(
-                    "El valor no está dentro de los valores permitidos."
-                )
-            )
+            issues.append(Issue("El valor no está dentro de los valores permitidos."))
 
     return issues
 
@@ -462,6 +405,7 @@ def validate_cell(
 # ============================================================
 # 5. VALIDACIÓN DE REGLAS DE NEGOCIO INDIVIDUALES
 # ============================================================
+
 
 def validate_business_rule(
     kind: str,
@@ -525,11 +469,7 @@ def validate_business_rule(
         after_column = params.get("after_column")
         other_value = row_values.get(after_column)
 
-        other_date = (
-            _to_date(other_value, [])
-            if other_value is not None
-            else None
-        )
+        other_date = _to_date(other_value, []) if other_value is not None else None
 
         if date_value and other_date:
 
@@ -542,18 +482,13 @@ def validate_business_rule(
 
             if not valid:
                 default_message = (
-                    "La fecha final debe ser posterior "
-                    "a la fecha de inicio."
+                    "La fecha final debe ser posterior " "a la fecha de inicio."
                     if strict
                     else "La fecha final debe ser igual o posterior "
                     "a la fecha de inicio."
                 )
 
-                issues.append(
-                    Issue(
-                        params.get("message", default_message)
-                    )
-                )
+                issues.append(Issue(params.get("message", default_message)))
 
     # --------------------------------------------------------
     # 5.4. Validación de valores no negativos
@@ -601,6 +536,41 @@ def validate_business_rule(
                 )
             )
 
+        # --------------------------------------------------------
+    # VALIDACIÓN NUMÉRICA MENOR QUE OTRA COLUMNA
+    # --------------------------------------------------------
+
+    elif kind == "numeric_less_than_column":
+
+        other_column = params.get("other_column")
+
+        if not other_column:
+            raise ValueError(
+                "La regla numeric_less_than_column "
+                "requiere la propiedad 'other_column'."
+            )
+
+        other_value = row_values.get(other_column)
+
+        # No comparar si alguno de los valores está vacío.
+        if is_blank(value) or is_blank(other_value):
+            return issues
+
+        current_number = _to_number(value)
+        other_number = _to_number(other_value)
+
+        if current_number is None or other_number is None:
+            issues.append(Issue("Los dos campos deben contener valores numéricos."))
+
+        elif current_number >= other_number:
+            issues.append(
+                Issue(
+                    params.get(
+                        "message", f"El valor debe ser menor que {other_column}."
+                    )
+                )
+            )
+
     # --------------------------------------------------------
     # 5.6. Validación básica de formato de correo electrónico
     # --------------------------------------------------------
@@ -609,10 +579,7 @@ def validate_business_rule(
 
         email = str(value).strip()
 
-        if not re.fullmatch(
-            r"[^@\s]+@[^@\s]+\.[^@\s]+",
-            email
-        ):
+        if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
             issues.append(
                 Issue(
                     params.get(
@@ -621,5 +588,182 @@ def validate_business_rule(
                     )
                 )
             )
+
+        # --------------------------------------------------------
+    # Validación de valores permitidos según otra columna
+    # --------------------------------------------------------
+
+    # --------------------------------------------------------
+    # 5.7. Validación condicional entre campos de una misma fila
+    # --------------------------------------------------------
+
+    elif kind == "conditional_allowed_values":
+
+        conditions = params.get("conditions", [])
+
+        if not isinstance(conditions, list):
+            raise ValueError("'conditions' debe ser una lista.")
+
+        def normalize_code(code: Any) -> str:
+            """
+            Normaliza códigos para comparar correctamente
+            valores como 1, 1.0 y '1'.
+            """
+            number = _to_number(code)
+
+            if number is not None and number == number.to_integral_value():
+                return str(int(number))
+
+            return str(code).strip()
+
+        for condition in conditions:
+
+            if not isinstance(condition, dict):
+                raise ValueError("Cada condición debe ser un diccionario.")
+
+            when = condition.get("when", {})
+
+            if not isinstance(when, dict):
+                raise ValueError("'when' debe ser un diccionario.")
+
+            column = when.get("column")
+            operator = when.get("operator", "eq")
+
+            if not column:
+                raise ValueError("Cada condición debe indicar la columna que evalúa.")
+
+            other_value = row_values.get(column)
+
+            # Si el campo relacionado está vacío, la regla
+            # no se evalúa aquí. Su obligatoriedad se valida aparte.
+            if is_blank(other_value):
+                continue
+
+            normalized_other = normalize_code(other_value)
+
+            if operator == "eq":
+
+                if "value" not in when:
+                    raise ValueError("El operador 'eq' requiere 'value'.")
+
+                matches = normalized_other == normalize_code(when["value"])
+
+            elif operator == "in":
+
+                values = when.get("values")
+
+                if not isinstance(values, list):
+                    raise ValueError("El operador 'in' requiere una lista en 'values'.")
+
+                normalized_values = {normalize_code(item) for item in values}
+
+                matches = normalized_other in normalized_values
+
+            else:
+                raise ValueError(f"Operador no soportado: {operator}")
+
+            if not matches:
+                continue
+
+            normalized_value = normalize_code(value)
+
+            forbidden_values = condition.get(
+                "forbidden_values",
+                [],
+            )
+
+            allowed_values = condition.get("allowed_values")
+
+            normalized_forbidden = {normalize_code(item) for item in forbidden_values}
+
+            if normalized_value in normalized_forbidden:
+                issues.append(
+                    Issue(
+                        condition.get(
+                            "message",
+                            "El valor no es coherente con el campo relacionado.",
+                        )
+                    )
+                )
+
+            elif allowed_values is not None:
+
+                normalized_allowed = {normalize_code(item) for item in allowed_values}
+
+                if normalized_value not in normalized_allowed:
+                    issues.append(
+                        Issue(
+                            condition.get(
+                                "message",
+                                "El valor no es coherente con el campo relacionado.",
+                            )
+                        )
+                    )
+
+    elif kind == "conditional_allowed_values":
+
+        conditions = params.get("conditions", [])
+
+        if not isinstance(conditions, list):
+            raise ValueError("'conditions' debe ser una lista.")
+
+        for condition in conditions:
+
+            when = condition.get("when", {})
+            column = when.get("column")
+            operator = when.get("operator", "eq")
+            expected = when.get("value")
+
+            if not column:
+                raise ValueError("La condición debe indicar una columna.")
+
+            other_value = row_values.get(column)
+
+            if is_blank(other_value):
+                continue
+
+            matches = False
+
+            if operator == "eq":
+                matches = str(other_value).strip() == str(expected).strip()
+
+            elif operator == "in":
+                values = when.get("values", [])
+                matches = str(other_value).strip() in {
+                    str(item).strip() for item in values
+                }
+
+            else:
+                raise ValueError(f"Operador no soportado: {operator}")
+
+            if not matches:
+                continue
+
+            forbidden_values = condition.get(
+                "forbidden_values",
+                [],
+            )
+
+            allowed_values = condition.get(
+                "allowed_values",
+            )
+
+            current_value = str(value).strip()
+
+            if current_value in {str(item).strip() for item in forbidden_values}:
+                issues.append(
+                    Issue(condition.get("message", "El valor no cumple la condición."))
+                )
+
+            elif allowed_values is not None:
+
+                allowed = {str(item).strip() for item in allowed_values}
+
+                if current_value not in allowed:
+                    issues.append(
+                        Issue(
+                            condition.get("message", "El valor no cumple la condición.")
+                        )
+                    )
 
     return issues

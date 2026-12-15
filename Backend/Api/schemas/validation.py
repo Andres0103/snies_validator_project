@@ -106,6 +106,8 @@ class ValidationResponse(BaseModel):
 
     archivos_rechazados: list[RejectedFile] = Field(default_factory=list)
 
+    advertencia_calidad: Optional[str] = None
+
 
 # ==========================================================
 # INCIDENCIAS DE VALIDACIÓN
@@ -127,6 +129,14 @@ class ValidationIssue(BaseModel):
     mensaje: str
 
     severidad: str
+
+    regla_id: Optional[str] = None
+
+    regla_nombre: Optional[str] = None
+
+    campos: list[str] = Field(default_factory=list)
+
+    valores: dict = Field(default_factory=dict)
 
 
 class ValidationErrorsResponse(BaseModel):
