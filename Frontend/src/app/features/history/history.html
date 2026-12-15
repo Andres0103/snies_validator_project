@@ -360,12 +360,20 @@
             <div class="history-detail-actions">
               <button
                 type="button"
-                class="btn btn-sm btn-outline-success"
+                class="btn btn-sm btn-outline-success btn-return"
                 (click)="returnToOrigin()"
                 [title]="openedFromDashboard ? 'Volver al panel principal' : 'Volver al historial'"
               >
-                <i [class]="openedFromDashboard ? 'bi bi-house-door me-1' : 'bi bi-arrow-left me-1'"></i>
-                {{ openedFromDashboard ? 'Volver al panel principal' : 'Volver al historial' }}
+                @if (openedFromDashboard) {
+                  <svg class="return-button-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                    <path d="M8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 2 8h1v6a1 1 0 0 0 1 1h3.5v-4h1v4H12a1 1 0 0 0 1-1V8h1a.5.5 0 0 0 .354-.854l-6-6ZM11 6.207l-3-3-3 3V8.5h6V6.207Z" fill="currentColor"/>
+                  </svg>
+                } @else {
+                  <svg class="return-button-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                    <path d="M1.5 8a.5.5 0 0 1 .5-.5h10.793L9.146 3.854a.5.5 0 1 1 .708-.708l4.5 4.5a.5.5 0 0 1 0 .708l-4.5 4.5a.5.5 0 0 1-.708-.708L12.793 8.5H2a.5.5 0 0 1-.5-.5Z" fill="currentColor" transform="rotate(180 8 8)"/>
+                  </svg>
+                }
+                <span>{{ openedFromDashboard ? 'Volver al panel principal' : 'Volver al historial' }}</span>
               </button>
             </div>
           </div>

@@ -2242,3 +2242,28 @@
     font-size: 12px;
   }
 }
+
+
+/* Icono del boton de retorno: SVG inline para no depender de Bootstrap Icons. */
+.history-detail-actions .return-button-icon {
+  display: block;
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  flex: 0 0 16px;
+  margin-right: 8px;
+  color: currentColor;
+  overflow: visible;
+}
+
+.history-detail-actions .btn-return {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+}
+
+.history-detail-actions .btn-return span {
+  display: inline-block;
+  line-height: 1.2;
+}
