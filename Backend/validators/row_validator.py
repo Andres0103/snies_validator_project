@@ -357,15 +357,6 @@ def validate_cell(
     # 4.7. Validación de valores permitidos
     # --------------------------------------------------------
 
-    if rule.column_name == "ID_TIPO_DOCUMENTO" and str(value).strip() == "TI":
-        print("\n--- DEBUG ID_TIPO_DOCUMENTO ---")
-        print("Valor recibido:", repr(value))
-        print("Datatype:", rule.datatype)
-        print("Allowed values:", rule.allowed_values)
-        print("Allowed codes:", [item.code for item in rule.allowed_values])
-        print("Allowed displays:", [item.display for item in rule.allowed_values])
-        print("------------------------------\n")
-
     if rule.allowed_values:
 
         value_text = str(value).strip()
@@ -397,7 +388,33 @@ def validate_cell(
                 )
 
         if not is_valid:
-            issues.append(Issue("El valor no está dentro de los valores permitidos."))
+            # Mostrar los códigos configurados para facilitar la corrección.
+            allowed_values_text = ", ".join(sorted(allowed_codes))
+
+            if rule.column_name == "ID_TIPO_DOCUMENTO":
+                document_type_descriptions = {
+                    "CC": "Cédula de ciudadanía",
+                    "DE": "Documento de Identidad Extranjera",
+                    "CE": "Cédula de Extranjería",
+                    "TI": "Tarjeta de Identidad",
+                    "PS": "Pasaporte",
+                    "CA": "Certificado cabildo",
+                    "PT": "Permiso por Protección Temporal",
+                }
+                allowed_values_text = "; ".join(
+                    f"{code} ({document_type_descriptions[code]})"
+                    if code in document_type_descriptions
+                    else code
+                    for code in sorted(allowed_codes)
+                )
+
+            issues.append(
+                Issue(
+                    f"El valor '{value_text}' no es válido para la columna "
+                    f"'{rule.column_name}'. Valores permitidos: "
+                    f"{allowed_values_text}."
+                )
+            )
 
     return issues
 

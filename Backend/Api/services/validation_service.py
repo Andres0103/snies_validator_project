@@ -1,6 +1,7 @@
 import json
 import logging
 import re
+import time
 
 from datetime import datetime, timezone
 from pathlib import Path
@@ -336,10 +337,19 @@ def process_workbook(workbook):
 
     detected_templates = detect_templates(workbook.sheetnames)
 
-    print(
-        f"[DETECCION] Hojas: {workbook.sheetnames} | "
-        f"Plantillas: {detected_templates}"
+    logger.info(
+        "[SNIES] Detección de plantilla. Hojas: %s | Plantillas: %s",
+        workbook.sheetnames,
+        detected_templates,
     )
+
+    for worksheet in workbook.worksheets:
+        logger.info(
+            "[SNIES] Dimensiones Excel. Hoja: %s | max_row: %s | max_column: %s",
+            worksheet.title,
+            worksheet.max_row,
+            worksheet.max_column,
+        )
     # Solo asignamos una plantilla cuando la detección
     # identifica exactamente una.
     template_name = detected_templates[0] if len(detected_templates) == 1 else None
@@ -347,16 +357,26 @@ def process_workbook(workbook):
     # El propio motor comprueba la estructura del libro.
     # Si template_name es None, detecta y reporta los casos
     # sin plantilla o con varias plantillas.
+    logger.info(
+        "[SNIES] Iniciando validate_workbook(). Plantilla: %s",
+        template_name,
+    )
     results = validate_workbook(
         workbook,
         template_name=template_name,
     )
+    logger.info(
+        "[SNIES] validate_workbook() finalizado. Hojas resultantes: %s",
+        len(results),
+    )
 
     # Marca las incidencias en el Excel.
+    logger.info("[SNIES] Iniciando mark_workbook().")
     mark_workbook(
         workbook,
         results,
     )
+    logger.info("[SNIES] mark_workbook() finalizado.")
 
     return results, template_name
 
@@ -370,24 +390,37 @@ def process_excel_file(
     correspondientes y guarda el archivo marcado.
     """
 
+    logger.info(
+        "[SNIES] Abriendo archivo Excel: %s | Tamaño: %s bytes",
+        input_path.name,
+        input_path.stat().st_size if input_path.exists() else "desconocido",
+    )
+
     # data_only=False conserva las fórmulas del libro.
     workbook = openpyxl.load_workbook(
         input_path,
         data_only=False,
     )
+    logger.info("[SNIES] Excel cargado correctamente: %s", input_path.name)
 
     try:
+        results, template_name = process_workbook(workbook)
 
-        results, template_name = process_workbook(
-            workbook,
+        logger.info(
+            "[SNIES] Guardando archivo marcado: %s",
+            output_path.name,
         )
-
         workbook.save(output_path)
+        logger.info(
+            "[SNIES] Archivo marcado guardado: %s",
+            output_path.name,
+        )
 
         return results, template_name
 
     finally:
         workbook.close()
+        logger.info("[SNIES] Libro Excel cerrado: %s", input_path.name)
 
 
 # ==========================================================
@@ -569,10 +602,22 @@ def process_validation_sync(validation_id: str):
 
         try:
 
+            logger.info(
+                "[SNIES] Iniciando procesamiento del archivo %s (%s/%s).",
+                filename,
+                index,
+                total_files,
+            )
+
             # El motor identifica automáticamente la plantilla.
             results, template_name = process_excel_file(
                 input_path,
                 output_path,
+            )
+
+            logger.info(
+                "[SNIES] Procesamiento del archivo finalizado: %s",
+                filename,
             )
 
             all_results[filename] = results
@@ -662,10 +707,25 @@ def process_validation_sync(validation_id: str):
     # Construir contexto consolidado de la carga
     # ----------------------------------------------
 
+    logger.warning(
+        "[DIAGNOSTICO] INICIANDO CONSTRUCCION DEL CONTEXTO. ID: %s",
+        validation_id,
+    )
+    context_started_at = time.perf_counter()
+
     load_context = build_context_from_processed_files(
         validation_id=validation_id,
         original_files=files,
         file_summaries=file_summaries,
+    )
+
+    logger.warning(
+        "[DIAGNOSTICO] CONTEXTO CONSTRUIDO. ID: %s | Archivos: %s | "
+        "Registros: %s | Duracion: %.2f s",
+        validation_id,
+        load_context.total_files,
+        load_context.total_records,
+        time.perf_counter() - context_started_at,
     )
 
     # ----------------------------------------------
@@ -680,9 +740,25 @@ def process_validation_sync(validation_id: str):
     quality_issues = []
 
     try:
+        logger.warning(
+            "[DIAGNOSTICO] INICIANDO CONSTRUCCION DEL SERVICIO DE CALIDAD. ID: %s",
+            validation_id,
+        )
         quality_service = build_quality_validation_service()
 
+        logger.warning(
+            "[DIAGNOSTICO] INICIANDO MOTOR DE CALIDAD. ID: %s",
+            validation_id,
+        )
+        quality_started_at = time.perf_counter()
         quality_issues = quality_service.validate(load_context)
+        logger.warning(
+            "[DIAGNOSTICO] MOTOR DE CALIDAD FINALIZADO. ID: %s | Hallazgos: %s | "
+            "Duracion: %.2f s",
+            validation_id,
+            len(quality_issues),
+            time.perf_counter() - quality_started_at,
+        )
 
         summaries_by_filename = {
             summary["nombre_archivo"]: summary for summary in file_summaries
@@ -716,7 +792,8 @@ def process_validation_sync(validation_id: str):
 
     except Exception:
         logger.exception(
-            "[SNIES] Falló la ejecución del motor de calidad. " "Validación: %s",
+            "[DIAGNOSTICO] ERROR EN CONSTRUCCION O EJECUCION DEL MOTOR DE CALIDAD. "
+            "Validación: %s",
             validation_id,
         )
 
@@ -743,18 +820,61 @@ def process_validation_sync(validation_id: str):
 
     if all_results:
         report_workbook = None
+        report_build_started_at = None
+        report_save_started_at = None
 
         try:
-            report_workbook = build_post_hoc_report(all_results)
-            report_workbook.save(report_path)
+            logger.warning(
+                "[DIAGNOSTICO] INICIANDO CONSTRUCCION INTERNA DEL REPORTE. "
+                "ID: %s | Archivos: %s | Incidencias tradicionales: %s",
+                validation_id,
+                len(all_results),
+                len(all_issues),
+            )
 
-            # Solo se considera disponible después de guardarlo.
+            # Etapa 1: construir el libro y agregar sus hojas, filas y formatos.
+            report_build_started_at = time.perf_counter()
+            report_workbook = build_post_hoc_report(all_results)
+            report_build_duration = time.perf_counter() - report_build_started_at
+
+            logger.warning(
+                "[DIAGNOSTICO] REPORTE CONSTRUIDO. ID: %s | Duracion: %.2f s",
+                validation_id,
+                report_build_duration,
+            )
+
+            # Etapa 2: serializar y escribir el archivo XLSX en disco.
+            logger.warning(
+                "[DIAGNOSTICO] INICIANDO GUARDADO DEL REPORTE. "
+                "ID: %s | Destino: %s",
+                validation_id,
+                report_path,
+            )
+            report_save_started_at = time.perf_counter()
+            report_workbook.save(report_path)
+            report_save_duration = time.perf_counter() - report_save_started_at
+
+            logger.warning(
+                "[DIAGNOSTICO] REPORTE GUARDADO. ID: %s | Ruta: %s | "
+                "Duracion guardado: %.2f s | Duracion construccion: %.2f s | "
+                "Tamaño: %s bytes",
+                validation_id,
+                report_path,
+                report_save_duration,
+                report_build_duration,
+                report_path.stat().st_size if report_path.exists() else "desconocido",
+            )
+
+            # Solo se considera disponible después de guardarlo correctamente.
             report_available = True
 
         except Exception:
             logger.exception(
-                "No fue posible generar el reporte de la validación %s",
+                "[DIAGNOSTICO] ERROR GENERANDO O GUARDANDO EL REPORTE. "
+                "ID: %s | Construccion iniciada: %s | Guardado iniciado: %s",
                 validation_id,
+                report_build_started_at is not None,
+                report_save_started_at is not None,
             )
 
             report_warning = (
@@ -776,19 +896,35 @@ def process_validation_sync(validation_id: str):
             if report_workbook is not None:
                 try:
                     report_workbook.close()
+                    logger.warning(
+                        "[DIAGNOSTICO] LIBRO DEL REPORTE CERRADO. ID: %s",
+                        validation_id,
+                    )
                 except Exception:
                     logger.exception(
                         "No fue posible cerrar el libro del reporte de la validación %s",
                         validation_id,
                     )
 
+
     # ----------------------------------------------
     # Guardar todas las incidencias
     # ----------------------------------------------
 
+    logger.warning(
+        "[DIAGNOSTICO] INICIANDO GUARDADO DE ERRORES. ID: %s | Incidencias: %s",
+        validation_id,
+        len(all_issues),
+    )
+    errors_started_at = time.perf_counter()
     write_json(
         validation_dir / "errores.json",
         {"items": all_issues},
+    )
+    logger.warning(
+        "[DIAGNOSTICO] ERRORES GUARDADOS. ID: %s | Duracion: %.2f s",
+        validation_id,
+        time.perf_counter() - errors_started_at,
     )
 
     # ----------------------------------------------
@@ -856,9 +992,17 @@ def process_validation_sync(validation_id: str):
         }
     )
 
+    logger.warning(
+        "[DIAGNOSTICO] INICIANDO ACTUALIZACION DE METADATOS FINALES. ID: %s",
+        validation_id,
+    )
     write_json(
         metadata_path,
         metadata,
+    )
+    logger.warning(
+        "[DIAGNOSTICO] METADATOS FINALES GUARDADOS. ID: %s",
+        validation_id,
     )
 
     logger.warning(

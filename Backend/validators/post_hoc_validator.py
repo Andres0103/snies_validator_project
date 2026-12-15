@@ -1626,10 +1626,6 @@ def validate_workbook(
             column_name: rule.datatype for column_name, rule in rules_by_column.items()
         }
 
-        column_types_by_sheet[ws.title] = {
-            column_name: rule.datatype for column_name, rule in rules_by_column.items()
-        }
-
         column_letter_by_name = {
             header.column_name: header.column_letter for header in headers
         }
@@ -1899,10 +1895,11 @@ def validate_workbook(
             number: values for number, values in zip(row_numbers, row_dicts)
         }
 
-        for col_name, business_rule in global_business_rules.items():
+        # Inicializar con las reglas globales.
+        # Esto también funciona cuando no existen reglas globales.
+        cross_row_rules = dict(global_business_rules)
 
-            cross_row_rules = dict(global_business_rules)
-
+        # Incorporar las reglas específicas de la hoja actual.
         for configured_sheet, sheet_rules in business_rules.get(
             "sheet_scoped_rules", {}
         ).items():
@@ -1918,6 +1915,7 @@ def validate_workbook(
                 }
             )
 
+        # Ejecutar las reglas de consistencia entre filas.
         for col_name, business_rule in cross_row_rules.items():
 
             if business_rule.get("kind") != "cross_row_consistency_note":

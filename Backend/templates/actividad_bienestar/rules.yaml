@@ -1,8 +1,8 @@
-
+﻿
 sheets:
 
   ACTIVIDAD_BIENESTAR:
-    AÑO:
+    AÃ‘O:
       datatype: integer
       required: true
       exact_length: 4
@@ -10,7 +10,7 @@ sheets:
     SEMESTRE:
       datatype: integer
       required: true
-      allowed_values: [-1, -2]
+      allowed_values: [1, 2]
 
     CODIGO_UNIDAD_ORGANIZACIONAL:
       datatype: alphanumeric
@@ -75,7 +75,7 @@ sheets:
 
 
   ACT_BIENESTAR_BENEFICIARIOS:
-    AÑO:
+    AÃ‘O:
       datatype: integer
       required: true
       exact_length: 4
@@ -83,7 +83,7 @@ sheets:
     SEMESTRE:
       datatype: integer
       required: true
-      allowed_values: [-1, -2]
+      allowed_values: [1, 2]
 
     CODIGO_UNIDAD_ORGANIZACIONAL:
       datatype: alphanumeric
@@ -107,7 +107,7 @@ sheets:
 
 
   ACT_BIENESTAR_REC_HUMANO:
-    AÑO:
+    AÃ‘O:
       datatype: integer
       required: true
       exact_length: 4
@@ -115,7 +115,7 @@ sheets:
     SEMESTRE:
       datatype: integer
       required: true
-      allowed_values: [-1, -2]
+      allowed_values: [1, 2]
 
     CODIGO_ACTIVIDAD:
       datatype: alphanumeric
@@ -142,3 +142,4 @@ sheets:
       datatype: decimal
       required: true
       max_length: 10
+
