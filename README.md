@@ -1,6 +1,6 @@
-# SNIES Validator
+# Nebula
 
-SNIES Validator is a web application for validating Excel workbooks used in
+Nebula is a web application for validating Excel workbooks used in
 SNIES and university extension reporting processes. It combines a configurable
 Python validation engine with an Angular frontend.
 
