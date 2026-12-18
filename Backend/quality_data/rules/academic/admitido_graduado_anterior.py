@@ -7,6 +7,7 @@ from quality_data.schemas.quality_issue import QualityIssue
 from quality_data.rules.academic.academic_record_utils import (
     normalize_text,
     normalize_document,
+    normalize_numeric_code,
     build_oracle_period,
     get_value,
 )
@@ -48,20 +49,32 @@ class AdmitidoGraduadoAnteriorRule(BaseRule):
 
             document = normalize_document(get_value(record, "NUM_DOCUMENTO"))
 
+            snies_program_code = normalize_numeric_code(
+                get_value(record, "PRO_CONSECUTIVO")
+            )
+
             period = build_oracle_period(
                 get_value(record, "AÑO"),
                 get_value(record, "SEMESTRE"),
             )
 
-            if not all([document_type, document, period]):
+            # Se necesitan todos los datos para comprobar
+            # la graduación en el mismo programa.
+            if not all(
+                [
+                    document_type,
+                    document,
+                    snies_program_code,
+                    period,
+                ]
+            ):
                 continue
 
-            has_graduated_before = (
-                self.academic_repository.has_graduated_before_admission(
-                    document=document,
-                    document_type=document_type,
-                    period=period,
-                )
+            has_graduated_before = self.academic_repository.has_graduated_before(
+                document=document,
+                document_type=document_type,
+                snies_program_code=snies_program_code,
+                period=period,
             )
 
             if not has_graduated_before:
@@ -73,8 +86,9 @@ class AdmitidoGraduadoAnteriorRule(BaseRule):
                     rule_name=self.rule_name,
                     severity="ERROR",
                     message=(
-                        "La persona registrada en ADMITIDOS "
-                        "ya se encuentra graduada en un semestre anterior."
+                        "La persona registrada en ADMITIDOS ya se "
+                        "encuentra graduada en un semestre anterior "
+                        "del mismo programa."
                     ),
                     filename=record.filename,
                     template_name=record.template_name,
@@ -85,12 +99,14 @@ class AdmitidoGraduadoAnteriorRule(BaseRule):
                         "SEMESTRE",
                         "ID_TIPO_DOCUMENTO",
                         "NUM_DOCUMENTO",
+                        "PRO_CONSECUTIVO",
                     ],
                     values={
                         "AÑO": get_value(record, "AÑO"),
                         "SEMESTRE": get_value(record, "SEMESTRE"),
                         "ID_TIPO_DOCUMENTO": document_type,
                         "NUM_DOCUMENTO": document,
+                        "PRO_CONSECUTIVO": snies_program_code,
                         "PERIODO_ADMISION": period,
                     },
                 )

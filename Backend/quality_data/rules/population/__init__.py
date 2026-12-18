@@ -5,6 +5,10 @@ from quality_data.rules.population.participante_pais_nacimiento import (
     ParticipanteMunicipioNacimientoVacioRule,
     ParticipanteEmailPersonalRule,
     ParticipanteTipoDocumentoInvalidoRule,
+    ParticipanteNumeroDocumentoNoNumericoRule,
+    ParticipanteDocumentoNoCoincideFechaNacimientoRule,
+    ParticipanteNumeroDocumentoCaracteresInvalidosRule,
+    ParticipanteTarjetaIdentidadFechaInvalidaRule,
 )
 
 
@@ -16,4 +20,8 @@ def get_population_rules():
         ParticipanteMunicipioNacimientoVacioRule(),
         ParticipanteEmailPersonalRule(),
         ParticipanteTipoDocumentoInvalidoRule(),
+        ParticipanteNumeroDocumentoNoNumericoRule(),
+        ParticipanteDocumentoNoCoincideFechaNacimientoRule(),
+        ParticipanteNumeroDocumentoCaracteresInvalidosRule(),
+        ParticipanteTarjetaIdentidadFechaInvalidaRule(),
     ]

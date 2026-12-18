@@ -65,9 +65,6 @@ class AcademicRepository:
         en un periodo menor o igual al periodo de admisión.
 
         Se utiliza para la regla RA_009.
-
-        La búsqueda compara tipo y número de documento.
-        No exige coincidencia de programa.
         """
 
         sql = """
@@ -116,17 +113,14 @@ class AcademicRepository:
         en un periodo anterior para el mismo programa.
 
         Se utiliza como criterio operativo para RA_005.
-        La matrícula anterior es una evidencia de vinculación
-        académica previa, no una comprobación directa de un
-        registro de primer curso.
         """
 
         sql = """
             SELECT 1
             FROM ACADEMICO_GOLD.MATRICULADOS_REGIONES_ACT M
             WHERE TRIM(M.INDIVIDUO) = :document
-              AND TRIM(M.TIPODOCUM) = :document_type
-              AND TRIM(M.CODIGOPROG) = :snies_program_code
+              AND UPPER(TRIM(M.TIPODOCUM)) = :document_type
+              AND TRIM(TO_CHAR(M.CODIGOPROG)) = :snies_program_code
               AND TO_NUMBER(
                     REPLACE(TRIM(M.SEMESTRE), '-', '')
                   ) < TO_NUMBER(
@@ -161,20 +155,23 @@ class AcademicRepository:
         self,
         document: str,
         document_type: str,
+        program_code: str,
         period: str,
     ) -> bool:
         """
         Comprueba si existe una matrícula anterior al periodo
-        indicado para la misma persona.
+        indicado para la misma persona y el mismo programa.
 
-        No compara el programa.
+        Compara CODIGOPROG de MATRICULADOS_REGIONES_ACT
+        con el código interno del programa recibido.
         """
 
         sql = """
             SELECT 1
             FROM ACADEMICO_GOLD.MATRICULADOS_REGIONES_ACT M
             WHERE TRIM(M.INDIVIDUO) = :document
-              AND TRIM(M.TIPODOCUM) = :document_type
+              AND UPPER(TRIM(M.TIPODOCUM)) = :document_type
+              AND TRIM(TO_CHAR(M.CODIGOPROG)) = :program_code
               AND TO_NUMBER(
                     REPLACE(TRIM(M.SEMESTRE), '-', '')
                   ) < TO_NUMBER(
@@ -194,6 +191,7 @@ class AcademicRepository:
                     {
                         "document": str(document).strip(),
                         "document_type": str(document_type).strip().upper(),
+                        "program_code": str(program_code).strip(),
                         "period": str(period).strip(),
                     },
                 )
@@ -219,16 +217,13 @@ class AcademicRepository:
         sql = """
             SELECT 1
             FROM ACADEMICO_GOLD.GRADUADOS_MODIFICADO G
-
             INNER JOIN GOLD_MAESTRO.DATOS_ALUMNO DA
                 ON TRIM(DA.DOCUMENTO) = TRIM(G.CEDULA)
-
             INNER JOIN GOLD_MAESTRO.DEPENDENCIA D
                 ON TRIM(D.COD_PROGRAMA) = TRIM(G.CODPROGRAMA)
-
-            WHERE G.CEDULA = :document
-              AND DA.TIPO_DOCUMENTO = :document_type
-              AND D.COD_SNIES = :snies_program_code
+            WHERE TRIM(G.CEDULA) = :document
+              AND UPPER(TRIM(DA.TIPO_DOCUMENTO)) = :document_type
+              AND TRIM(D.COD_SNIES) = :snies_program_code
               AND TO_NUMBER(G.SEMESTRE_GRADO)
                   < TO_NUMBER(REPLACE(:period, '-', ''))
               AND ROWNUM = 1
@@ -275,7 +270,7 @@ class AcademicRepository:
             INNER JOIN ACADEMICO_GOLD.GRADUADOS_MODIFICADO G
                 ON TRIM(G.CEDULA) = TRIM(DA.DOCUMENTO)
             WHERE TRIM(DA.DOCUMENTO) = :document
-              AND TRIM(DA.TIPO_DOCUMENTO) = :document_type
+              AND UPPER(TRIM(DA.TIPO_DOCUMENTO)) = :document_type
               AND TO_NUMBER(G.SEMESTRE_GRADO)
                   < TO_NUMBER(REPLACE(:period, '-', ''))
               AND ROWNUM = 1
@@ -302,185 +297,224 @@ class AcademicRepository:
             if connection is not None:
                 connection.close()
 
+    def has_admission_after_matriculation(
+        self,
+        document: str,
+        document_type: str,
+        snies_program_code: str,
+        period: str,
+    ) -> bool:
+        """
+        Comprueba si existe una admisión posterior al periodo
+        de matrícula para la misma persona y el mismo programa.
+        """
 
-def has_admission_after_matriculation(
-    self,
-    document: str,
-    document_type: str,
-    snies_program_code: str,
-    period: str,
-) -> bool:
-    """
-    Comprueba si existe una admisión posterior al periodo
-    de matrícula para la misma persona y el mismo programa.
+        sql = """
+            SELECT 1
+            FROM GOLD_MAESTRO.VW_ADMITIDO ADM
+            WHERE TRIM(ADM.DOCUMENTO) = :document
+              AND UPPER(TRIM(ADM.TIPO_DOCUMENTO)) = :document_type
+              AND TRIM(TO_CHAR(ADM.COD_PROGRAMA)) = :snies_program_code
+              AND TO_NUMBER(
+                    REPLACE(TRIM(ADM.PERIODO), '-', '')
+                  ) > TO_NUMBER(
+                    REPLACE(:period, '-', '')
+                  )
+              AND ROWNUM = 1
+        """
 
-    Consulta el histórico de admisiones en VW_ADMITIDO.
-    """
+        connection = None
 
-    sql = """
-        SELECT 1
-        FROM GOLD_MAESTRO.VW_ADMITIDO ADM
-        WHERE TRIM(ADM.DOCUMENTO) = :document
-          AND UPPER(TRIM(ADM.TIPODOCUMENTO)) = :document_type
-          AND TRIM(ADM.CODIGO_PROGRAMA) = :snies_program_code
-          AND TO_NUMBER(
-                REPLACE(TRIM(ADM.PERIODO), '-', '')
-              ) > TO_NUMBER(
-                REPLACE(:period, '-', '')
-              )
-          AND ROWNUM = 1
-    """
+        try:
+            connection = self.connection_factory()
 
-    connection = None
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    sql,
+                    {
+                        "document": str(document).strip(),
+                        "document_type": str(document_type).strip().upper(),
+                        "snies_program_code": str(snies_program_code).strip(),
+                        "period": str(period).strip(),
+                    },
+                )
 
-    try:
-        connection = self.connection_factory()
+                return cursor.fetchone() is not None
 
-        with connection.cursor() as cursor:
-            cursor.execute(
-                sql,
-                {
-                    "document": str(document).strip(),
-                    "document_type": str(document_type).strip().upper(),
-                    "snies_program_code": str(snies_program_code).strip(),
-                    "period": str(period).strip(),
-                },
-            )
+        finally:
+            if connection is not None:
+                connection.close()
 
-            return cursor.fetchone() is not None
+    def has_matriculation_in_program(
+        self,
+        document: str,
+        document_type: str,
+        snies_program_code: str,
+    ) -> bool:
+        """
+        Comprueba si una persona tiene al menos un registro
+        de matrícula en el mismo programa SNIES.
+        """
 
-    finally:
-        if connection is not None:
-            connection.close()
+        sql = """
+            SELECT 1
+            FROM ACADEMICO_GOLD.MATRICULADOS_REGIONES_ACT M
+            INNER JOIN GOLD_MAESTRO.DEPENDENCIA D
+                ON TRIM(D.COD_PROGRAMA) = TRIM(TO_CHAR(M.CODIGOPROG))
+            WHERE TRIM(M.INDIVIDUO) = :document
+              AND UPPER(TRIM(M.TIPODOCUM)) = :document_type
+              AND TRIM(D.COD_SNIES) = :snies_program_code
+              AND ROWNUM = 1
+        """
 
+        connection = None
 
-def has_matriculation_in_program(
-    self,
-    document: str,
-    document_type: str,
-    snies_program_code: str,
-) -> bool:
-    """
-    Comprueba si una persona tiene al menos un registro
-    de matrícula en el mismo programa SNIES.
+        try:
+            connection = self.connection_factory()
 
-    No limita la búsqueda por periodo: RG_003 busca
-    la existencia de matrícula en la historia académica.
-    """
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    sql,
+                    {
+                        "document": str(document).strip(),
+                        "document_type": str(document_type).strip().upper(),
+                        "snies_program_code": str(snies_program_code).strip(),
+                    },
+                )
 
-    sql = """
-        SELECT 1
-        FROM ACADEMICO_GOLD.MATRICULADOS_REGIONES_ACT M
+                return cursor.fetchone() is not None
 
-        INNER JOIN GOLD_MAESTRO.DEPENDENCIA D
-            ON TRIM(D.COD_PROGRAMA) = TRIM(M.CODIGOPROG)
+        finally:
+            if connection is not None:
+                connection.close()
 
-        WHERE TRIM(M.INDIVIDUO) = :document
-          AND UPPER(TRIM(M.TIPODOCUM)) = :document_type
-          AND TRIM(D.COD_SNIES) = :snies_program_code
-          AND ROWNUM = 1
-    """
+    def is_undergraduate_program(self, snies_program_code: str) -> bool:
+        """
+        Comprueba si el programa asociado al código SNIES
+        está clasificado como PREGRADO en DEPENDENCIA.
+        """
 
-    connection = None
+        sql = """
+            SELECT 1
+            FROM GOLD_MAESTRO.DEPENDENCIA D
+            WHERE TRIM(D.COD_SNIES) = :snies_program_code
+              AND UPPER(TRIM(D.TIPO_PROGRAMA)) = 'PREGRADO'
+              AND ROWNUM = 1
+        """
 
-    try:
-        connection = self.connection_factory()
+        connection = None
 
-        with connection.cursor() as cursor:
-            cursor.execute(
-                sql,
-                {
-                    "document": str(document).strip(),
-                    "document_type": str(document_type).strip().upper(),
-                    "snies_program_code": str(snies_program_code).strip(),
-                },
-            )
+        try:
+            connection = self.connection_factory()
 
-            return cursor.fetchone() is not None
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    sql,
+                    {
+                        "snies_program_code": str(snies_program_code).strip(),
+                    },
+                )
 
-    finally:
-        if connection is not None:
-            connection.close()
+                return cursor.fetchone() is not None
 
-def is_undergraduate_program(self, snies_program_code: str) -> bool:
-    """
-    Comprueba si el programa asociado al código SNIES
-    está clasificado como PREGRADO en DEPENDENCIA.
-    """
+        finally:
+            if connection is not None:
+                connection.close()
 
-    sql = """
-        SELECT 1
-        FROM GOLD_MAESTRO.DEPENDENCIA D
-        WHERE TRIM(D.COD_SNIES) = :snies_program_code
-          AND UPPER(TRIM(D.TIPO_PROGRAMA)) = 'PREGRADO'
-          AND ROWNUM = 1
-    """
+    def has_inscrito_after_graduation(
+        self,
+        document: str,
+        document_type: str,
+        snies_program_code: str,
+        graduation_period: str,
+    ) -> bool:
+        """
+        Comprueba si una persona registra una inscripción en el mismo
+        programa en un periodo posterior al de su graduación.
+        """
 
-    connection = None
+        sql = """
+            SELECT 1
+            FROM GOLD_MAESTRO.VW_INSCRITO INS
+            WHERE TRIM(INS.DOCUMENTO) = :document
+              AND UPPER(TRIM(INS.TIPO_DOCUMENTO)) = :document_type
+              AND TRIM(INS.COD_SNIES) = :snies_program_code
+              AND TO_NUMBER(
+                    REPLACE(TRIM(INS.PERIODO), '-', '')
+                  ) > TO_NUMBER(
+                    REPLACE(:graduation_period, '-', '')
+                  )
+              AND ROWNUM = 1
+        """
 
-    try:
-        connection = self.connection_factory()
+        connection = None
 
-        with connection.cursor() as cursor:
-            cursor.execute(
-                sql,
-                {
-                    "snies_program_code": str(snies_program_code).strip(),
-                },
-            )
+        try:
+            connection = self.connection_factory()
 
-            return cursor.fetchone() is not None
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    sql,
+                    {
+                        "document": str(document).strip(),
+                        "document_type": str(document_type).strip().upper(),
+                        "snies_program_code": str(snies_program_code).strip(),
+                        "graduation_period": str(graduation_period).strip(),
+                    },
+                )
 
-    finally:
-        if connection is not None:
-            connection.close()
+                return cursor.fetchone() is not None
 
-def has_inscrito_after_graduation(
-    self,
-    document: str,
-    document_type: str,
-    snies_program_code: str,
-    graduation_period: str,
-) -> bool:
-    """
-    Comprueba si una persona registra una inscripción en el mismo
-    programa en un periodo posterior al de su graduación.
+        finally:
+            if connection is not None:
+                connection.close()
 
-    Se utiliza para la regla RG_056.
-    """
+    def has_inscrito_after_matriculation(
+        self,
+        document: str,
+        document_type: str,
+        snies_program_code: str,
+        period: str,
+    ) -> bool:
+        """
+        Comprueba si una persona tiene una inscripción posterior
+        al periodo de matrícula en el mismo programa.
 
-    sql = """
-        SELECT 1
-        FROM GOLD_MAESTRO.VW_INSCRITO INS
-        WHERE TRIM(INS.DOCUMENTO) = :document
-          AND UPPER(TRIM(INS.TIPO_DOCUMENTO)) = :document_type
-          AND TRIM(INS.COD_SNIES) = :snies_program_code
-          AND TO_NUMBER(
-                REPLACE(TRIM(INS.PERIODO), '-', '')
-              ) > TO_NUMBER(
-                REPLACE(:graduation_period, '-', '')
-              )
-          AND ROWNUM = 1
-    """
+        Se utiliza para la regla RM_062.
+        """
 
-    connection = None
+        sql = """
+            SELECT 1
+            FROM GOLD_MAESTRO.VW_INSCRITO INS
+            WHERE TRIM(INS.DOCUMENTO) = :document
+              AND UPPER(TRIM(INS.TIPO_DOCUMENTO)) = :document_type
+              AND TRIM(INS.COD_SNIES) = :snies_program_code
+              AND TO_NUMBER(
+                    REPLACE(TRIM(INS.PERIODO), '-', '')
+                  ) > TO_NUMBER(
+                    REPLACE(:period, '-', '')
+                  )
+              AND ROWNUM = 1
+        """
 
-    try:
-        connection = self.connection_factory()
+        connection = None
 
-        with connection.cursor() as cursor:
-            cursor.execute(
-                sql,
-                {
-                    "document": str(document).strip(),
-                    "document_type": str(document_type).strip().upper(),
-                    "snies_program_code": str(snies_program_code).strip(),
-                    "graduation_period": str(graduation_period).strip(),
-                },
-            )
+        try:
+            connection = self.connection_factory()
 
-            return cursor.fetchone() is not None
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    sql,
+                    {
+                        "document": str(document).strip(),
+                        "document_type": str(document_type).strip().upper(),
+                        "snies_program_code": str(snies_program_code).strip(),
+                        "period": str(period).strip(),
+                    },
+                )
 
-    finally:
-        if connection is not None:
-            connection.close()
+                return cursor.fetchone() is not None
+
+        finally:
+            if connection is not None:
+                connection.close()

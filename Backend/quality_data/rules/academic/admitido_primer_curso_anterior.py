@@ -64,10 +64,10 @@ class AdmitidoPrimerCursoAnteriorRule(BaseRule):
                 continue
 
             found_previous_record = (
-                self.academic_repository.has_first_course_before_admission(
+                self.academic_repository.has_first_course_before(
                     document=document,
                     document_type=document_type,
-                    program_code=program_code,
+                    snies_program_code=program_code,
                     period=period,
                 )
             )

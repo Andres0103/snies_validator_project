@@ -37,11 +37,17 @@ def normalize_numeric_code(value: Any) -> str:
     return normalize_document(value)
 
 
-def get_value(record: DataRecord, field: str) -> Any:
-    normalized_field = normalize_text(field)
+def get_value(record, *fields):
+    """
+    Obtiene el primer campo disponible entre varios nombres posibles.
 
-    for key, value in record.values.items():
-        if normalize_text(key) == normalized_field:
+    Ejemplo:
+        get_value(record, "COD_PROGRAMA", "COD_SNIES", "PRO_CONSECUTIVO")
+    """
+    for field in fields:
+        value = record.values.get(field)
+
+        if value is not None:
             return value
 
     return None

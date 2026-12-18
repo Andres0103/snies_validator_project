@@ -1,10 +1,13 @@
-
 from typing import Any
+import re
+from datetime import datetime
+
 
 from quality_data.context.load_context import LoadContext
 from quality_data.rules.base_rule import BaseRule
 from quality_data.schemas.quality_issue import QualityIssue
 
+from datetime import date, datetime
 
 TEMPLATE_PARTICIPANTE = "PARTICIPANTE"
 SHEET_PARTICIPANTE = "PARTICIPANTE"
@@ -104,18 +107,15 @@ class ParticipantePaisNacimientoCeroRule(BaseRule):
                         "ID_PAIS",
                     ],
                     values={
-                        "ID_TIPO_DOCUMENTO": get_value(
-                            record, "ID_TIPO_DOCUMENTO"
-                        ),
-                        "NUM_DOCUMENTO": get_value(
-                            record, "NUM_DOCUMENTO"
-                        ),
+                        "ID_TIPO_DOCUMENTO": get_value(record, "ID_TIPO_DOCUMENTO"),
+                        "NUM_DOCUMENTO": get_value(record, "NUM_DOCUMENTO"),
                         "ID_PAIS": country,
                     },
                 )
             )
 
         return issues
+
 
 class ParticipantePaisNacimientoVacioRule(BaseRule):
     """
@@ -128,8 +128,7 @@ class ParticipantePaisNacimientoVacioRule(BaseRule):
     rule_name = "Participante con país de nacimiento vacío"
 
     description = (
-        "Identifica participantes que no tienen registrado "
-        "el país de nacimiento."
+        "Identifica participantes que no tienen registrado " "el país de nacimiento."
     )
 
     def validate(self, context: LoadContext) -> list[QualityIssue]:
@@ -163,8 +162,7 @@ class ParticipantePaisNacimientoVacioRule(BaseRule):
                     rule_name=self.rule_name,
                     severity="ERROR",
                     message=(
-                        "El participante no tiene registrado "
-                        "el país de nacimiento."
+                        "El participante no tiene registrado " "el país de nacimiento."
                     ),
                     filename=record.filename,
                     template_name=record.template_name,
@@ -176,12 +174,8 @@ class ParticipantePaisNacimientoVacioRule(BaseRule):
                         "ID_PAIS",
                     ],
                     values={
-                        "ID_TIPO_DOCUMENTO": get_value(
-                            record, "ID_TIPO_DOCUMENTO"
-                        ),
-                        "NUM_DOCUMENTO": get_value(
-                            record, "NUM_DOCUMENTO"
-                        ),
+                        "ID_TIPO_DOCUMENTO": get_value(record, "ID_TIPO_DOCUMENTO"),
+                        "NUM_DOCUMENTO": get_value(record, "NUM_DOCUMENTO"),
                         "ID_PAIS": country,
                     },
                 )
@@ -199,8 +193,7 @@ class ParticipanteEmailInstitucionalRule(BaseRule):
 
     rule_id = "RPA_003"
     rule_name = (
-        "Email institucional del participante "
-        "no está debidamente estructurado"
+        "Email institucional del participante " "no está debidamente estructurado"
     )
 
     description = (
@@ -248,18 +241,15 @@ class ParticipanteEmailInstitucionalRule(BaseRule):
                         "EMAIL_INSTITUCIONAL",
                     ],
                     values={
-                        "ID_TIPO_DOCUMENTO": get_value(
-                            record, "ID_TIPO_DOCUMENTO"
-                        ),
-                        "NUM_DOCUMENTO": get_value(
-                            record, "NUM_DOCUMENTO"
-                        ),
+                        "ID_TIPO_DOCUMENTO": get_value(record, "ID_TIPO_DOCUMENTO"),
+                        "NUM_DOCUMENTO": get_value(record, "NUM_DOCUMENTO"),
                         "EMAIL_INSTITUCIONAL": email,
                     },
                 )
             )
 
         return issues
+
 
 class ParticipanteMunicipioNacimientoVacioRule(BaseRule):
     """
@@ -296,8 +286,7 @@ class ParticipanteMunicipioNacimientoVacioRule(BaseRule):
 
             # RPA_004 identifica únicamente el municipio nulo o vacío.
             if municipality is not None and not (
-                isinstance(municipality, str)
-                and not municipality.strip()
+                isinstance(municipality, str) and not municipality.strip()
             ):
                 continue
 
@@ -320,18 +309,15 @@ class ParticipanteMunicipioNacimientoVacioRule(BaseRule):
                         "ID_MUNICIPIO",
                     ],
                     values={
-                        "ID_TIPO_DOCUMENTO": get_value(
-                            record, "ID_TIPO_DOCUMENTO"
-                        ),
-                        "NUM_DOCUMENTO": get_value(
-                            record, "NUM_DOCUMENTO"
-                        ),
+                        "ID_TIPO_DOCUMENTO": get_value(record, "ID_TIPO_DOCUMENTO"),
+                        "NUM_DOCUMENTO": get_value(record, "NUM_DOCUMENTO"),
                         "ID_MUNICIPIO": municipality,
                     },
                 )
             )
 
         return issues
+
 
 def is_valid_email_structure(value: Any) -> bool:
     """
@@ -357,6 +343,8 @@ def is_valid_email_structure(value: Any) -> bool:
     username, domain = email.split("@")
 
     return bool(username and domain)
+
+
 class ParticipanteEmailPersonalRule(BaseRule):
     """
     RPA_005:
@@ -375,12 +363,8 @@ class ParticipanteEmailPersonalRule(BaseRule):
     def validate(self, context: LoadContext) -> list[QualityIssue]:
         issues: list[QualityIssue] = []
 
-        participant_sheets = context.records_by_template.get(
-            TEMPLATE_PARTICIPANTE, {}
-        )
-        participant_records = participant_sheets.get(
-            SHEET_PARTICIPANTE, []
-        )
+        participant_sheets = context.records_by_template.get(TEMPLATE_PARTICIPANTE, {})
+        participant_records = participant_sheets.get(SHEET_PARTICIPANTE, [])
 
         for record in participant_records:
             email = get_value(record, "EMAIL_PERSONAL")
@@ -407,18 +391,15 @@ class ParticipanteEmailPersonalRule(BaseRule):
                         "EMAIL_PERSONAL",
                     ],
                     values={
-                        "ID_TIPO_DOCUMENTO": get_value(
-                            record, "ID_TIPO_DOCUMENTO"
-                        ),
-                        "NUM_DOCUMENTO": get_value(
-                            record, "NUM_DOCUMENTO"
-                        ),
+                        "ID_TIPO_DOCUMENTO": get_value(record, "ID_TIPO_DOCUMENTO"),
+                        "NUM_DOCUMENTO": get_value(record, "NUM_DOCUMENTO"),
                         "EMAIL_PERSONAL": email,
                     },
                 )
             )
 
         return issues
+
 
 VALID_DOCUMENT_TYPES = {
     "CC",
@@ -446,6 +427,7 @@ def is_valid_document_type(value: Any) -> bool:
 
     return document_type in VALID_DOCUMENT_TYPES
 
+
 class ParticipanteTipoDocumentoInvalidoRule(BaseRule):
     """
     RPA_006:
@@ -464,17 +446,11 @@ class ParticipanteTipoDocumentoInvalidoRule(BaseRule):
     def validate(self, context: LoadContext) -> list[QualityIssue]:
         issues: list[QualityIssue] = []
 
-        participant_sheets = context.records_by_template.get(
-            TEMPLATE_PARTICIPANTE, {}
-        )
-        participant_records = participant_sheets.get(
-            SHEET_PARTICIPANTE, []
-        )
+        participant_sheets = context.records_by_template.get(TEMPLATE_PARTICIPANTE, {})
+        participant_records = participant_sheets.get(SHEET_PARTICIPANTE, [])
 
         for record in participant_records:
-            document_type = get_value(
-                record, "ID_TIPO_DOCUMENTO"
-            )
+            document_type = get_value(record, "ID_TIPO_DOCUMENTO")
 
             # La obligatoriedad se gestiona en el motor principal.
             # Esta regla se concentra en los valores diligenciados.
@@ -506,9 +482,491 @@ class ParticipanteTipoDocumentoInvalidoRule(BaseRule):
                     ],
                     values={
                         "ID_TIPO_DOCUMENTO": document_type,
+                        "NUM_DOCUMENTO": get_value(record, "NUM_DOCUMENTO"),
+                    },
+                )
+            )
+
+        return issues
+
+
+class ParticipanteNumeroDocumentoNoNumericoRule(BaseRule):
+    """
+    RPA_007:
+    Identifica participantes cuyo número de documento
+    contiene caracteres no numéricos cuando el tipo
+    de documento es CC o TI.
+    """
+
+    rule_id = "RPA_007"
+    rule_name = "Número de documento del participante debe ser numérico"
+
+    description = (
+        "Identifica participantes con tipo de documento CC o TI "
+        "cuyo número de documento contiene caracteres no numéricos."
+    )
+
+    @staticmethod
+    def is_numeric_document(value: Any) -> bool:
+        """
+        Comprueba que el documento contenga únicamente dígitos.
+
+        Admite números enteros y valores numéricos enteros
+        que Excel haya entregado como float (ejemplo: 12345.0).
+
+        No admite espacios, letras ni caracteres especiales.
+        """
+        if value is None or isinstance(value, bool):
+            return False
+
+        if isinstance(value, int):
+            return True
+
+        if isinstance(value, float):
+            return value.is_integer() and value >= 0
+
+        document = str(value)
+
+        return bool(document) and document.isdigit()
+
+    def validate(self, context: LoadContext) -> list[QualityIssue]:
+        issues: list[QualityIssue] = []
+
+        participant_sheets = context.records_by_template.get(
+            TEMPLATE_PARTICIPANTE,
+            {},
+        )
+
+        participant_records = participant_sheets.get(
+            SHEET_PARTICIPANTE,
+            [],
+        )
+
+        for record in participant_records:
+            document_type = get_value(
+                record,
+                "ID_TIPO_DOCUMENTO",
+            )
+
+            # Esta regla solamente aplica a CC y TI.
+            if document_type not in {"CC", "TI"}:
+                continue
+
+            document_number = get_value(
+                record,
+                "NUM_DOCUMENTO",
+            )
+
+            # Los valores vacíos corresponden a la validación
+            # de obligatoriedad de la plantilla.
+            if document_number is None:
+                continue
+
+            if isinstance(document_number, str) and not document_number:
+                continue
+
+            if self.is_numeric_document(document_number):
+                continue
+
+            issues.append(
+                QualityIssue(
+                    rule_id=self.rule_id,
+                    rule_name=self.rule_name,
+                    severity="ERROR",
+                    message=(
+                        "El número de documento del participante "
+                        "debe contener únicamente números cuando "
+                        "el tipo de documento es CC o TI."
+                    ),
+                    filename=record.filename,
+                    template_name=record.template_name,
+                    sheet_name=record.sheet_name,
+                    row_number=record.row_number,
+                    fields=[
+                        "ID_TIPO_DOCUMENTO",
+                        "NUM_DOCUMENTO",
+                    ],
+                    values={
+                        "ID_TIPO_DOCUMENTO": document_type,
+                        "NUM_DOCUMENTO": document_number,
+                    },
+                )
+            )
+
+        return issues
+
+class ParticipanteDocumentoNoCoincideFechaNacimientoRule(BaseRule):
+    """
+    RPA_013:
+    Identifica participantes con TI cuyo número de documento
+    no corresponde a su fecha de nacimiento.
+
+    Los primeros seis dígitos del documento representan
+    la fecha de nacimiento en formato AAMMDD.
+    """
+
+    rule_id = "RPA_013"
+    rule_name = (
+        "Participante con número de documento no corresponde "
+        "a la fecha de nacimiento"
+    )
+
+    description = (
+        "Los seis primeros dígitos del número de documento "
+        "deben coincidir con la fecha de nacimiento registrada."
+    )
+
+    @staticmethod
+    def normalize_document_number(value: Any) -> str:
+        if value is None or isinstance(value, bool):
+            return ""
+
+        if isinstance(value, int):
+            return str(value)
+
+        if isinstance(value, float):
+            if not value.is_integer():
+                return ""
+            return str(int(value))
+
+        return str(value).strip()
+
+    @staticmethod
+    def parse_birth_date(value: Any) -> date | None:
+        """
+        Convierte la fecha de nacimiento a date.
+
+        Admite objetos date/datetime y los formatos definidos
+        en rules.yaml para PARTICIPANTE.
+        """
+        if value is None:
+            return None
+
+        if isinstance(value, datetime):
+            return value.date()
+
+        if isinstance(value, date):
+            return value
+
+        if isinstance(value, str):
+            value = value.strip()
+
+            if not value:
+                return None
+
+            formats = (
+                "%d/%m/%Y",
+                "%d-%m-%Y",
+                "%Y-%m-%d",
+            )
+
+            for date_format in formats:
+                try:
+                    return datetime.strptime(
+                        value,
+                        date_format,
+                    ).date()
+                except ValueError:
+                    continue
+
+        return None
+
+    def validate(self, context: LoadContext) -> list[QualityIssue]:
+        issues: list[QualityIssue] = []
+
+        participant_sheets = context.records_by_template.get(
+            TEMPLATE_PARTICIPANTE,
+            {},
+        )
+
+        participant_records = participant_sheets.get(
+            SHEET_PARTICIPANTE,
+            [],
+        )
+
+        for record in participant_records:
+            document_type = get_value(
+                record,
+                "ID_TIPO_DOCUMENTO",
+            )
+
+            # RPA_013 aplica exclusivamente a TI.
+            if str(document_type).strip().upper() != "TI":
+                continue
+
+            document_number = self.normalize_document_number(
+                get_value(record, "NUM_DOCUMENTO")
+            )
+
+            # Solo se evalúan documentos de 11 dígitos.
+            if len(document_number) != 11:
+                continue
+
+            # Los documentos no numéricos corresponden a RPA_007.
+            if not document_number.isdigit():
+                continue
+
+            birth_date_value = get_value(
+                record,
+                "FECHA_NACIMIENTO",
+            )
+
+            birth_date = self.parse_birth_date(
+                birth_date_value
+            )
+
+            # La obligatoriedad y el formato de la fecha
+            # se validan en templates.
+            if birth_date is None:
+                continue
+
+            document_birth_date = document_number[:6]
+
+            expected_birth_date = birth_date.strftime("%y%m%d")
+
+            if document_birth_date == expected_birth_date:
+                continue
+
+            issues.append(
+                QualityIssue(
+                    rule_id=self.rule_id,
+                    rule_name=self.rule_name,
+                    severity="ERROR",
+                    message=(
+                        "Los primeros seis dígitos de la tarjeta "
+                        "de identidad no corresponden a la fecha "
+                        "de nacimiento registrada para el participante."
+                    ),
+                    filename=record.filename,
+                    template_name=record.template_name,
+                    sheet_name=record.sheet_name,
+                    row_number=record.row_number,
+                    fields=[
+                        "ID_TIPO_DOCUMENTO",
+                        "NUM_DOCUMENTO",
+                        "FECHA_NACIMIENTO",
+                    ],
+                    values={
+                        "ID_TIPO_DOCUMENTO": document_type,
                         "NUM_DOCUMENTO": get_value(
-                            record, "NUM_DOCUMENTO"
+                            record,
+                            "NUM_DOCUMENTO",
                         ),
+                        "FECHA_NACIMIENTO": birth_date_value,
+                    },
+                )
+            )
+
+        return issues
+
+class ParticipanteNumeroDocumentoCaracteresInvalidosRule(BaseRule):
+    """
+    RPA_015:
+    Identifica participantes cuyo número de documento contiene
+    letras, espacios o caracteres especiales.
+
+    CC y TI se excluyen porque estos tipos ya son evaluados
+    por RPA_007.
+    """
+
+    rule_id = "RPA_015"
+    rule_name = (
+        "Número de documento del participante tiene caracteres inválidos"
+    )
+
+    description = (
+        "Identifica números de documento que contienen letras, "
+        "espacios o caracteres especiales."
+    )
+
+    @staticmethod
+    def normalize_document_number(value: Any) -> str:
+        """
+        Normaliza valores numéricos provenientes de Excel.
+        """
+        if value is None or isinstance(value, bool):
+            return ""
+
+        if isinstance(value, int):
+            return str(value)
+
+        if isinstance(value, float):
+            if not value.is_integer():
+                return str(value)
+            return str(int(value))
+
+        return str(value).strip()
+
+    def validate(self, context: LoadContext) -> list[QualityIssue]:
+        issues: list[QualityIssue] = []
+
+        participant_sheets = context.records_by_template.get(
+            TEMPLATE_PARTICIPANTE,
+            {},
+        )
+
+        participant_records = participant_sheets.get(
+            SHEET_PARTICIPANTE,
+            [],
+        )
+
+        for record in participant_records:
+            document_type = get_value(
+                record,
+                "ID_TIPO_DOCUMENTO",
+            )
+
+            normalized_type = (
+                str(document_type).strip().upper()
+                if document_type is not None
+                else ""
+            )
+
+            # CC y TI ya están cubiertos por RPA_007.
+            if normalized_type in {"CC", "TI"}:
+                continue
+
+            document_number = get_value(
+                record,
+                "NUM_DOCUMENTO",
+            )
+
+            # Los valores vacíos corresponden a las validaciones
+            # de obligatoriedad de la plantilla.
+            if document_number is None:
+                continue
+
+            normalized_number = self.normalize_document_number(
+                document_number
+            )
+
+            if not normalized_number:
+                continue
+
+            # Solo se permiten dígitos ASCII del 0 al 9.
+            if re.fullmatch(r"[0-9]+", normalized_number):
+                continue
+
+            issues.append(
+                QualityIssue(
+                    rule_id=self.rule_id,
+                    rule_name=self.rule_name,
+                    severity="ERROR",
+                    message=(
+                        "El número de documento contiene letras, "
+                        "espacios o caracteres especiales."
+                    ),
+                    filename=record.filename,
+                    template_name=record.template_name,
+                    sheet_name=record.sheet_name,
+                    row_number=record.row_number,
+                    fields=[
+                        "ID_TIPO_DOCUMENTO",
+                        "NUM_DOCUMENTO",
+                    ],
+                    values={
+                        "ID_TIPO_DOCUMENTO": document_type,
+                        "NUM_DOCUMENTO": document_number,
+                    },
+                )
+            )
+
+        return issues
+
+class ParticipanteTarjetaIdentidadFechaInvalidaRule(BaseRule):
+    """
+    RPA_025:
+    Identifica tarjetas de identidad cuyos primeros seis
+    caracteres no representan una fecha válida en formato AAMMDD.
+    """
+
+    rule_id = "RPA_025"
+
+    rule_name = (
+        "Participante con número de Tarjeta de Identidad incorrecto. "
+        "Los 6 primeros caracteres no son de una fecha de nacimiento válida"
+    )
+
+    description = (
+        "Identifica participantes con tipo de documento TI cuyos "
+        "primeros seis caracteres no corresponden a una fecha válida "
+        "en formato AAMMDD."
+    )
+
+    def validate(self, context: LoadContext) -> list[QualityIssue]:
+
+        issues: list[QualityIssue] = []
+
+        participant_sheets = context.records_by_template.get(
+            TEMPLATE_PARTICIPANTE,
+            {},
+        )
+
+        participant_records = participant_sheets.get(
+            SHEET_PARTICIPANTE,
+            [],
+        )
+
+        for record in participant_records:
+
+            document_type = get_value(
+                record,
+                "ID_TIPO_DOCUMENTO",
+            )
+
+            document_number = get_value(
+                record,
+                "NUM_DOCUMENTO",
+            )
+
+            # Esta regla aplica exclusivamente a TI.
+            if normalize_field(document_type) != "TI":
+                continue
+
+            if document_number is None:
+                continue
+
+            normalized_number = str(document_number).strip()
+
+            # La longitud total se valida en otra regla.
+            # Aquí necesitamos al menos seis caracteres.
+            if len(normalized_number) < 6:
+                continue
+
+            date_part = normalized_number[:6]
+
+            # Los caracteres no numéricos corresponden
+            # a otra validación.
+            if not date_part.isascii() or not date_part.isdigit():
+                continue
+
+            try:
+                datetime.strptime(date_part, "%y%m%d")
+                continue
+            except ValueError:
+                pass
+
+            issues.append(
+                QualityIssue(
+                    rule_id=self.rule_id,
+                    rule_name=self.rule_name,
+                    severity="ERROR",
+                    message=(
+                        "Los primeros seis caracteres del número "
+                        "de tarjeta de identidad no representan una "
+                        "fecha válida en formato AAMMDD."
+                    ),
+                    filename=record.filename,
+                    template_name=record.template_name,
+                    sheet_name=record.sheet_name,
+                    row_number=record.row_number,
+                    fields=[
+                        "ID_TIPO_DOCUMENTO",
+                        "NUM_DOCUMENTO",
+                    ],
+                    values={
+                        "ID_TIPO_DOCUMENTO": document_type,
+                        "NUM_DOCUMENTO": document_number,
                     },
                 )
             )

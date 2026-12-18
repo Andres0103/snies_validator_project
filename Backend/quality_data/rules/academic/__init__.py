@@ -82,6 +82,13 @@ from quality_data.rules.academic.primer_curso_sin_matriculado import (
     PrimerCursoSinMatriculadoRule,
 )
 
+from quality_data.rules.academic.primer_curso_graduado_anterior import (
+    PrimerCursoGraduadoAnteriorRule,
+)
+
+from quality_data.rules.academic.matriculado_inscrito_programa_posterior import (
+    MatriculadoInscritoProgramaPosteriorRule,
+)
 
 def get_academic_rules(
     academic_repository: AcademicRepository,
@@ -107,4 +114,6 @@ def get_academic_rules(
         GraduadoInscritoProgramaPosteriorRule(academic_repository),
         MatriculadoPrimerCursoAnteriorRule(academic_repository),
         PrimerCursoSinMatriculadoRule(academic_repository),
+        PrimerCursoGraduadoAnteriorRule(academic_repository),
+        MatriculadoInscritoProgramaPosteriorRule(academic_repository),
     ]
